@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Platarium Wallet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- Unlock (PIN gate — same pattern as Platarium Messenger) -->
+      <section id="panel-unlock" class="panel-unlock panel-unlock--gate">
+        <div class="pin-gate-inner">
+          <div class="card-solid pin-gate-card">
+            <div class="pin-gate-logo" aria-hidden="true">
+              <div class="logo-ring logo-ring--sm"></div>
+            </div>
+            <h1 class="pin-gate-title">Platarium Wallet</h1>
+            <p id="unlock-subtitle" class="pin-gate-subtitle"></p>
+
+            <div id="pin-dots" class="pin-dots" aria-live="polite"></div>
+
+            <div id="pin-keypad" class="pin-keypad-mount"></div>
+
+            <p id="unlock-feedback" class="unlock-feedback" role="alert"></p>
+
+            <details class="unlock-alt" id="unlock-alt-pass">
+              <summary>Use full encryption password instead</summary>
+              <p class="unlock-alt-hint">
+                If your vault was created with letters or symbols, unlock here (same encryption as before).
+              </p>
+              <label class="field-label" for="unlock-pass">Password</label>
+              <input
+                type="password"
+                id="unlock-pass"
+                class="field-input"
+                autocomplete="current-password"
+                placeholder="••••••••"
+              />
+              <button type="button" id="btn-unlock" class="btn btn-primary btn-block">Unlock</button>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main -->
+      <section id="panel-main" class="panel-main hidden">
+        <header class="top-bar">
+          <div class="network-pill" id="network-pill" title="RPC endpoint">
+            <span class="dot dot-online" id="network-dot"></span>
+            <span id="network-label">Network</span>
+          </div>
+          <button type="button" id="btn-lock" class="icon-btn" title="Lock wallet" aria-label="Lock wallet">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path d="M7 11V8a5 5 0 0 1 10 0v3" />
+            </svg>
+          </button>
+        </header>
+
+        <div class="scroll-region">
+          <!-- Wallet -->
+          <div id="tab-wallet" class="tab-panel">
+            <p class="page-kicker">Portfolio</p>
+            <div class="hero-card">
+              <div class="hero-top">
+                <span class="hero-label">Total balance</span>
+                <button type="button" id="btn-hero-refresh" class="icon-btn ghost" title="Refresh balance" aria-label="Refresh balance">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 4v6h-6M1 20v-6h6" />
+                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+                  </svg>
+                </button>
+              </div>
+              <div class="hero-balance">
+                <span id="balance-display" class="balance-value">—</span>
+                <span class="balance-unit">PLP</span>
+              </div>
+              <div class="account-row">
+                <div class="account-picker-wrap">
+                  <label class="sr-only" for="wallet-select">Active account</label>
+                  <select id="wallet-select" class="account-picker"></select>
+                </div>
+                <button type="button" id="btn-copy-addr" class="btn btn-ghost btn-sm" title="Copy address">
+                  Copy
+                </button>
+              </div>
+              <p id="addr-display" class="address-chip mono" title="Full address"></p>
+            </div>
+
+            <div class="section-head">
+              <h2 class="section-heading">Assets</h2>
+              <span class="section-tag">Platarium</span>
+            </div>
+            <div class="card-solid card-pad-sm">
+              <ul class="asset-list">
+                <li class="asset-row">
+                  <div class="asset-icon" aria-hidden="true">P</div>
+                  <div class="asset-row-text">
+                    <span class="asset-name">PLP</span>
+                    <span class="asset-meta">Native · this network</span>
+                  </div>
+                  <div class="asset-amt-wrap">
+                    <span id="dash-asset-native-bal" class="asset-amt mono">—</span>
+                    <span class="asset-amt-suffix">PLP</span>
+                  </div>
+                </li>
+              </ul>
+              <div class="dash-divider"></div>
+              <p class="dash-row-label">Multichain <span class="pill-soon">roadmap</span></p>
+              <div class="chain-chips" aria-hidden="true">
+                <span class="chain-chip">ETH</span>
+                <span class="chain-chip">SOL</span>
+                <span class="chain-chip">MATIC</span>
+              </div>
+              <p class="dash-footnote">Additional chains will plug in as modules — no extra chains in this build.</p>
+            </div>
+
+            <div class="section-head">
+              <h2 class="section-heading">Activity</h2>
+            </div>
+            <div class="card-solid empty-state">
+              <div class="empty-icon" aria-hidden="true">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                  <path d="M9 12h6M9 16h4" />
+                </svg>
+              </div>
+              <p class="empty-title">No activity yet</p>
+              <p class="empty-desc">Transaction history and filters are UI-ready; indexer hooks come later.</p>
+            </div>
+          </div>
+
+          <!-- Send -->
+          <div id="tab-send" class="tab-panel hidden">
+            <p class="page-kicker">Transfer</p>
+            <div class="section-head">
+              <h2 class="section-heading">Send</h2>
+            </div>
+            <div class="card-solid card-fee-strip">
+              <div class="fee-strip-row">
+                <span class="fee-strip-label">Fee preview</span>
+                <span class="fee-strip-value mono">—</span>
+              </div>
+              <p class="dash-footnote">Gas quotes &amp; fiat conversion are placeholders until RPC exposes estimates.</p>
+            </div>
+            <p class="hint">
+              Sign and broadcast a gateway transaction (Platarium Core format).
+            </p>
+            <div class="card-solid">
+              <label class="field-label" for="tx-to">Recipient</label>
+              <input type="text" id="tx-to" class="field-input mono" placeholder="Px…" />
+              <label class="field-label" for="tx-amount">Amount</label>
+              <input type="text" id="tx-amount" class="field-input" value="100" />
+              <div class="two-col">
+                <div>
+                  <label class="field-label" for="tx-fee">Fee (μPLP)</label>
+                  <input type="text" id="tx-fee" class="field-input" value="1" />
+                </div>
+                <div>
+                  <label class="field-label" for="tx-nonce">Nonce</label>
+                  <input type="number" id="tx-nonce" class="field-input" value="1" min="0" />
+                </div>
+              </div>
+              <label class="field-label" for="tx-asset">Asset</label>
+              <input type="text" id="tx-asset" class="field-input" value="PLP" placeholder="PLP or Token:SYMBOL" />
+              <button type="button" id="btn-sign-send" class="btn btn-primary btn-block">Review &amp; send</button>
+              <pre id="send-out" class="code-block"></pre>
+            </div>
+          </div>
+
+          <!-- Settings -->
+          <div id="tab-settings" class="tab-panel hidden">
+            <p class="page-kicker">Preferences</p>
+
+            <div class="section-head">
+              <h2 class="section-heading">Security</h2>
+            </div>
+            <div class="card-solid card-pad-sm">
+              <div class="settings-row">
+                <span class="settings-k">Vault encryption</span>
+                <span class="settings-v mono">AES-256-GCM</span>
+              </div>
+              <div class="settings-row">
+                <span class="settings-k">Key derivation</span>
+                <span class="settings-v">PBKDF2 · local</span>
+              </div>
+              <div class="settings-row settings-row--dim">
+                <span class="settings-k">Cloud sync</span>
+                <span class="pill-soon">not enabled</span>
+              </div>
+              <div class="settings-row settings-row--dim">
+                <span class="settings-k">Phishing scanner</span>
+                <span class="pill-soon">planned</span>
+              </div>
+            </div>
+
+            <div class="section-head">
+              <h2 class="section-heading">Appearance</h2>
+            </div>
+            <div class="card-solid">
+              <p class="field-label">Theme</p>
+              <div class="theme-swatches" role="group" aria-label="Theme (preview only)">
+                <button type="button" class="theme-swatch theme-swatch--active" disabled title="Current">Dark</button>
+                <button type="button" class="theme-swatch" disabled title="Not available in this build">Light</button>
+                <button type="button" class="theme-swatch" disabled title="Not available in this build">Contrast</button>
+              </div>
+              <p class="dash-footnote">Theme packs ship later; only dark UI is bundled today.</p>
+            </div>
+
+            <div class="section-head">
+              <h2 class="section-heading">Accounts</h2>
+            </div>
+            <p class="settings-lead">Create, import, or remove accounts. Keys stay on this device (encrypted).</p>
+            <div class="card-solid">
+              <div class="two-col">
+                <div>
+                  <label class="field-label" for="new-name">New wallet name</label>
+                  <input type="text" id="new-name" class="field-input" placeholder="Account 1" />
+                </div>
+                <div>
+                  <label class="field-label" for="new-seed">Seed index</label>
+                  <input type="number" id="new-seed" class="field-input" value="0" min="0" />
+                </div>
+              </div>
+              <button type="button" id="btn-create" class="btn btn-primary btn-block">Create new wallet</button>
+              <details class="reveal">
+                <summary>Recovery phrase &amp; backup</summary>
+                <pre id="create-out" class="code-block"></pre>
+              </details>
+            </div>
+
+            <div class="card-solid">
+              <div class="card-heading">Import wallet</div>
+              <label class="field-label" for="rest-name">Name</label>
+              <input type="text" id="rest-name" class="field-input" placeholder="Imported" />
+              <label class="field-label" for="rest-mnemonic">Mnemonic (24 words)</label>
+              <textarea id="rest-mnemonic" class="field-input" rows="3" placeholder="word word word …"></textarea>
+              <label class="field-label" for="rest-alpha">Alphanumeric code</label>
+              <input type="text" id="rest-alpha" class="field-input" placeholder="12 characters" />
+              <label class="field-label" for="rest-seed">Seed index</label>
+              <input type="number" id="rest-seed" class="field-input" value="0" min="0" />
+              <p id="restore-err" class="field-error"></p>
+              <button type="button" id="btn-restore" class="btn btn-secondary btn-block">Import wallet</button>
+            </div>
+
+            <button type="button" id="btn-delete" class="btn btn-danger-outline btn-block settings-accounts-remove">
+              Remove selected account
+            </button>
+
+            <div class="section-head">
+              <h2 class="section-heading">Network</h2>
+            </div>
+            <div class="card-solid">
+              <label class="field-label" for="rpc-url">RPC URL</label>
+              <input type="url" id="rpc-url" class="field-input" placeholder="https://…" />
+              <button type="button" id="btn-save-rpc" class="btn btn-secondary btn-block">Save RPC</button>
+            </div>
+            <div class="card-solid">
+              <div class="card-heading">Diagnostics</div>
+              <div class="btn-row">
+                <button type="button" id="btn-balance" class="btn btn-secondary">Fetch balance</button>
+                <button type="button" id="btn-status" class="btn btn-secondary">RPC status</button>
+              </div>
+              <pre id="network-out" class="code-block"></pre>
+            </div>
+          </div>
+        </div>
+
+        <nav class="bottom-nav" aria-label="Primary">
+          <div class="bottom-nav-inner">
+            <button type="button" class="nav-item active" data-tab="wallet" aria-current="page">
+              <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+              </svg>
+              <span>Wallet</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="send">
+              <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13" />
+                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+              </svg>
+              <span>Send</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="settings">
+              <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+              </svg>
+              <span>Settings</span>
+            </button>
+          </div>
+        </nav>
+      </section>
+
+      <!-- Messenger / web: site authorization after PIN unlock -->
+      <div
+        id="site-auth-overlay"
+        class="site-auth-overlay hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="site-auth-title"
+      >
+        <div class="site-auth-card">
+          <h2 id="site-auth-title" class="site-auth-title">Authorize website</h2>
+          <p class="site-auth-label">Site address</p>
+          <p id="site-auth-origin" class="site-auth-origin mono"></p>
+          <p class="site-auth-lead">
+            Allow this site to sign in to Platarium Messenger using your Platarium Wallet?
+          </p>
+          <div class="site-auth-actions">
+            <button type="button" id="site-auth-deny" class="btn btn-secondary btn-block">
+              Deny
+            </button>
+            <button type="button" id="site-auth-allow" class="btn btn-primary btn-block">
+              Allow
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Platarium Wallet",
+  "version": "1.0.7",
+  "description": "Platarium wallet — Chrome Side Panel, local keys, sign & send.",
+  "minimum_chrome_version": "114",
+  "permissions": ["storage", "sidePanel", "notifications"],
+  "host_permissions": ["https://*/*", "http://127.0.0.1/*", "http://localhost/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Open Platarium Wallet"
+  },
+  "side_panel": {
+    "default_path": "popup/popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content-bridge.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["inpage.js"],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ]
+}
