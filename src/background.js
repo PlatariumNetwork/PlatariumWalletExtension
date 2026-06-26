@@ -86,6 +86,12 @@ async function loadState() {
 
 async function saveWallets(wallets) {
   await chrome.storage.local.set({ wallets });
+  await registerSidePanelBehavior();
+}
+
+async function hasSavedWallets() {
+  const { wallets = [] } = await chrome.storage.local.get('wallets');
+  return Array.isArray(wallets) && wallets.length > 0;
 }
 
 async function getSettings() {
@@ -99,8 +105,46 @@ async function setRpcUrl(url) {
   await chrome.storage.local.set({ settings: s });
 }
 
+const VALID_LOCALES = ['en', 'uk'];
+
+async function setLocale(locale) {
+  const s = await getSettings();
+  s.locale = VALID_LOCALES.includes(locale) ? locale : 'en';
+  await chrome.storage.local.set({ settings: s });
+  return s.locale;
+}
+
 function requireUnlock() {
   if (!sessionPassword) throw new Error('Wallet locked — enter password');
+}
+
+function sameSeed(a, b) {
+  return a.mnemonic === b.mnemonic && a.alphanumeric === b.alphanumeric;
+}
+
+function secretsForWallet(walletId) {
+  const sec = unlockedVault.get(walletId);
+  if (!sec) throw new Error('Wallet locked — enter password');
+  return sec;
+}
+
+async function nextSeedIndexForSource(wallets, sourceWalletId) {
+  const source = wallets.find((w) => w.id === sourceWalletId);
+  if (!source) throw new Error('No source wallet');
+  const sourceSec = secretsForWallet(sourceWalletId);
+  let maxIdx = -1;
+  for (const w of wallets) {
+    const sec = unlockedVault.get(w.id);
+    if (!sec || !sameSeed(sec, sourceSec)) continue;
+    const idx =
+      typeof w.seedIndex === 'number'
+        ? w.seedIndex
+        : typeof sec.seedIndex === 'number'
+          ? sec.seedIndex
+          : 0;
+    maxIdx = Math.max(maxIdx, idx);
+  }
+  return maxIdx + 1;
 }
 
 async function unlockAll(password) {
@@ -115,6 +159,7 @@ async function unlockAll(password) {
       unlockedVault.set(w.id, {
         mnemonic: secrets.mnemonic,
         alphanumeric: secrets.alphanumeric,
+        seedIndex: secrets.seedIndex ?? 0,
       });
     } catch {
       sessionPassword = null;
@@ -133,29 +178,100 @@ function defaultRpc() {
   return 'https://rpc-melancholy-testnet.platarium.network';
 }
 
+function onboardingPageUrl(hash = '#/onboarding') {
+  const h = hash.startsWith('#') ? hash : `#${hash}`;
+  return chrome.runtime.getURL(`home.html${h}`);
+}
+
+/** Open or focus the full-page onboarding tab (Trust Wallet–style home.html#/onboarding). */
+async function openOnboardingTab(hash = '#/onboarding', sender = null) {
+  if (await hasSavedWallets()) {
+    return openWalletSidePanel(sender ?? {}, {});
+  }
+
+  const url = onboardingPageUrl(hash);
+  const pattern = chrome.runtime.getURL('home.html*');
+  const tabs = await chrome.tabs.query({ url: pattern });
+  if (tabs.length > 0) {
+    const tab = tabs[0];
+    await chrome.tabs.update(tab.id, { url, active: true });
+    if (tab.windowId != null) {
+      await chrome.windows.update(tab.windowId, { focused: true }).catch(() => {});
+    }
+    return { opened: true, tabId: tab.id, reused: true, kind: 'onboarding' };
+  }
+  const tab = await chrome.tabs.create({ url, active: true });
+  return { opened: true, tabId: tab.id, reused: false, kind: 'onboarding' };
+}
+
 /**
- * Opens Platarium Wallet in the Chrome Side Panel for the tab that sent the message.
+ * Opens Platarium Multi Pass in the Chrome Side Panel for the tab that sent the message.
  * Called from the messenger / dApp page so the user does not have to find the toolbar icon first.
  */
 async function openWalletSidePanel(sender, params = {}) {
-  const tabId = params.tabId ?? sender?.tab?.id;
-  const windowId = params.windowId ?? sender?.tab?.windowId;
   if (typeof chrome.sidePanel?.open !== 'function') {
     return { opened: false, reason: 'side_panel_unavailable' };
   }
-  try {
-    if (tabId != null) {
-      await chrome.sidePanel.open({ tabId });
-      return { opened: true };
+
+  let tabId = params.tabId ?? sender?.tab?.id;
+  let windowId = params.windowId ?? sender?.tab?.windowId;
+  const extPrefix = chrome.runtime.getURL('');
+  const senderUrl = sender?.tab?.url || sender?.url || '';
+  const fromExtensionPage = senderUrl.startsWith(extPrefix);
+
+  if ((tabId == null || windowId == null) && !sender?.tab) {
+    try {
+      const [activeTab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+      if (activeTab) {
+        tabId ??= activeTab.id;
+        windowId ??= activeTab.windowId;
+      }
+    } catch {
+      /* ignore */
     }
-    if (windowId != null) {
-      await chrome.sidePanel.open({ windowId });
-      return { opened: true };
-    }
-    return { opened: false, reason: 'no_tab' };
-  } catch (e) {
-    return { opened: false, reason: e?.message || String(e) };
   }
+
+  if (windowId == null && tabId != null) {
+    try {
+      const tab = await chrome.tabs.get(tabId);
+      windowId = tab.windowId;
+    } catch {
+      /* ignore */
+    }
+  }
+
+  if (tabId != null) {
+    try {
+      await chrome.sidePanel.setOptions({
+        tabId,
+        path: 'popup/popup.html',
+        enabled: true,
+      });
+    } catch {
+      /* ignore */
+    }
+  }
+
+  /** windowId is more reliable than tabId for extension pages (home.html after onboarding). */
+  const attempts = [];
+  if (fromExtensionPage && windowId != null) attempts.push({ windowId });
+  if (windowId != null) attempts.push({ windowId });
+  if (tabId != null) attempts.push({ tabId });
+
+  const seen = new Set();
+  for (const opts of attempts) {
+    const key = 'windowId' in opts ? `w:${opts.windowId}` : `t:${opts.tabId}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    try {
+      await chrome.sidePanel.open(opts);
+      return { opened: true, kind: 'wallet' };
+    } catch {
+      /* try next */
+    }
+  }
+
+  return { opened: false, reason: 'open_failed' };
 }
 
 function rejectPendingSiteAuth(id, err) {
@@ -174,6 +290,17 @@ function resolvePendingSiteAuth(id, value) {
   entry.resolve(value);
 }
 
+const NOTIFICATION_ICON = chrome.runtime.getURL('assets/platarium-wallet-logo.png');
+
+/** Wake open side-panel / popup UI so the auth dialog can show while wallet stays unlocked. */
+function notifySiteAuthUi() {
+  try {
+    chrome.runtime.sendMessage({ type: 'platarium_site_auth_pending' }).catch(() => {});
+  } catch {
+    /* ignore */
+  }
+}
+
 /** OS toast so the user notices site authorization even when the side panel is behind other windows. */
 async function notifySiteAuthRequested(hostname) {
   try {
@@ -181,7 +308,8 @@ async function notifySiteAuthRequested(hostname) {
     const site = hostname && String(hostname).trim() ? String(hostname).trim() : 'this site';
     await chrome.notifications.create(`platarium-site-auth-${crypto.randomUUID()}`, {
       type: 'basic',
-      title: 'Platarium Wallet',
+      iconUrl: NOTIFICATION_ICON,
+      title: 'Platarium Multi Pass',
       message: `Site access requested: ${site}. Open the wallet panel to approve or decline.`,
       priority: 2,
     });
@@ -195,7 +323,8 @@ async function notifySiteAuthBusy() {
     if (!chrome.notifications?.create) return;
     await chrome.notifications.create(`platarium-site-auth-busy-${crypto.randomUUID()}`, {
       type: 'basic',
-      title: 'Platarium Wallet',
+      iconUrl: NOTIFICATION_ICON,
+      title: 'Platarium Multi Pass',
       message:
         'Another site is already waiting for approval. Open the wallet panel, finish or decline it, then try again.',
       priority: 2,
@@ -211,6 +340,8 @@ async function handleApi(payload, sender) {
   switch (method) {
     case 'openWalletPanel':
       return openWalletSidePanel(sender, params);
+    case 'openOnboarding':
+      return openOnboardingTab(params.hash || '#/onboarding', sender);
     case 'authorizeMessengerSite': {
       const origin = params.origin;
       if (!origin || typeof origin !== 'string') {
@@ -250,12 +381,13 @@ async function handleApi(payload, sender) {
           throw new Error('Another site authorization is already in progress');
         }
       }
-      await openWalletSidePanel(sender, params);
       const id = crypto.randomUUID();
       const hostname = parsed.hostname;
       await chrome.storage.session.set({
         messengerSiteAuthPrompt: { id, origin, hostname },
       });
+      notifySiteAuthUi();
+      await openWalletSidePanel(sender, params);
       void notifySiteAuthRequested(hostname);
       return await new Promise((resolve, reject) => {
         const timer = setTimeout(() => {
@@ -286,6 +418,8 @@ async function handleApi(payload, sender) {
     case 'setRpcUrl':
       await setRpcUrl(params.rpcBaseUrl);
       return { ok: true };
+    case 'setLocale':
+      return { locale: await setLocale(params.locale) };
     case 'lock':
       lock();
       return { ok: true };
@@ -301,7 +435,16 @@ async function handleApi(payload, sender) {
         name: w.name,
         address: w.address,
         createdAt: w.createdAt,
+        seedIndex: typeof w.seedIndex === 'number' ? w.seedIndex : undefined,
       }));
+    }
+    case 'getNextSeedIndex': {
+      requireUnlock();
+      const { wallets } = await loadState();
+      if (!wallets.length) return { seedIndex: 0 };
+      const sourceWalletId = params.sourceWalletId || wallets[0].id;
+      const seedIndex = await nextSeedIndexForSource(wallets, sourceWalletId);
+      return { seedIndex };
     }
     case 'createWallet': {
       requireUnlock();
@@ -322,6 +465,7 @@ async function handleApi(payload, sender) {
         name,
         address: keys.publicKey,
         createdAt: new Date().toISOString(),
+        seedIndex,
         vault,
       };
       const { wallets } = await loadState();
@@ -330,6 +474,7 @@ async function handleApi(payload, sender) {
       unlockedVault.set(id, {
         mnemonic: pair.mnemonic,
         alphanumeric: pair.alphanumeric,
+        seedIndex,
       });
       return {
         wallet: {
@@ -338,6 +483,54 @@ async function handleApi(payload, sender) {
           address: keys.publicKey,
           mnemonic: pair.mnemonic,
           alphanumeric: pair.alphanumeric,
+          derivationPath: keys.derivationPaths.mainPath,
+        },
+      };
+    }
+    case 'addAccount': {
+      requireUnlock();
+      const { name, seedIndex, sourceWalletId } = params;
+      const { wallets } = await loadState();
+      if (!wallets.length) throw new Error('No existing wallet');
+      const sourceId = sourceWalletId || wallets[0].id;
+      const sourceSec = secretsForWallet(sourceId);
+      const index =
+        typeof seedIndex === 'number' && Number.isFinite(seedIndex)
+          ? seedIndex
+          : await nextSeedIndexForSource(wallets, sourceId);
+      const keys = deriveKeyPair(sourceSec.mnemonic, sourceSec.alphanumeric, index);
+      if (wallets.some((w) => w.address === keys.publicKey)) {
+        throw new Error('Account already exists at this index');
+      }
+      const id = crypto.randomUUID();
+      const vault = await encryptJson(
+        {
+          mnemonic: sourceSec.mnemonic,
+          alphanumeric: sourceSec.alphanumeric,
+          seedIndex: index,
+        },
+        sessionPassword,
+      );
+      const entry = {
+        id,
+        name,
+        address: keys.publicKey,
+        createdAt: new Date().toISOString(),
+        seedIndex: index,
+        vault,
+      };
+      wallets.push(entry);
+      await saveWallets(wallets);
+      unlockedVault.set(id, {
+        mnemonic: sourceSec.mnemonic,
+        alphanumeric: sourceSec.alphanumeric,
+        seedIndex: index,
+      });
+      return {
+        wallet: {
+          id,
+          name,
+          address: keys.publicKey,
           derivationPath: keys.derivationPaths.mainPath,
         },
       };
@@ -359,12 +552,13 @@ async function handleApi(payload, sender) {
         name,
         address: keys.publicKey,
         createdAt: new Date().toISOString(),
+        seedIndex,
         vault,
       };
       const { wallets } = await loadState();
       wallets.push(entry);
       await saveWallets(wallets);
-      unlockedVault.set(id, { mnemonic, alphanumeric });
+      unlockedVault.set(id, { mnemonic, alphanumeric, seedIndex });
       return {
         wallet: {
           id,
@@ -412,6 +606,7 @@ async function handleApi(payload, sender) {
         ),
       };
     }
+    case 'getWalletSecrets':
     case 'getWalletSecretsForMessenger': {
       requireUnlock();
       const { walletId } = params;
@@ -420,6 +615,7 @@ async function handleApi(payload, sender) {
       return {
         mnemonic: sec.mnemonic,
         alphanumeric: sec.alphanumeric,
+        seedIndex: sec.seedIndex ?? 0,
       };
     }
     case 'rpc': {
@@ -461,22 +657,30 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   return undefined;
 });
 
-chrome.runtime.onInstalled.addListener(async () => {
+chrome.runtime.onInstalled.addListener(async (details) => {
   const s = await getSettings();
   if (!s.rpcBaseUrl) {
     s.rpcBaseUrl = defaultRpc();
     await chrome.storage.local.set({ settings: s });
   }
   await registerSidePanelBehavior();
+  if (details.reason === 'install') {
+    const { wallets = [] } = await chrome.storage.local.get('wallets');
+    if (wallets.length === 0) {
+      await openOnboardingTab('#/onboarding');
+    }
+  }
 });
 
 /**
  * Side Panel API — https://developer.chrome.com/docs/extensions/reference/api/sidePanel
- * - Clear stale toolbar popup: chrome.action.setPopup({ popup: '' })
- * - Global panel path: sidePanel.setOptions + manifest side_panel.default_path
- * - Chrome 116+: sidePanel.open() on action click (more reliable than behavior-only)
+ * - When wallets exist: openPanelOnActionClick=true so the toolbar icon always opens the panel
+ *   (programmatic sidePanel.open from the service worker is unreliable without a page gesture).
+ * - When no wallets: openPanelOnActionClick=false; action.onClicked opens full-page onboarding.
  */
 async function registerSidePanelBehavior() {
+  const hasWallets = await hasSavedWallets();
+
   try {
     await chrome.action.setPopup({ popup: '' });
   } catch {
@@ -496,7 +700,7 @@ async function registerSidePanelBehavior() {
 
   try {
     if (canProgrammaticOpen) {
-      await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false });
+      await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: hasWallets });
     } else {
       await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
     }
@@ -508,21 +712,34 @@ async function registerSidePanelBehavior() {
 chrome.runtime.onStartup.addListener(() => registerSidePanelBehavior());
 registerSidePanelBehavior();
 
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes.wallets) {
+    void registerSidePanelBehavior();
+  }
+});
+
 if (!globalThis.__platariumSidePanelActionHook) {
   globalThis.__platariumSidePanelActionHook = true;
   chrome.action.onClicked.addListener(async (tab) => {
-    if (typeof chrome.sidePanel?.open !== 'function') return;
-    if (!tab?.id) return;
-    try {
-      await chrome.sidePanel.open({ tabId: tab.id });
-    } catch {
-      try {
-        if (tab.windowId != null) {
-          await chrome.sidePanel.open({ windowId: tab.windowId });
+    if (await hasSavedWallets()) {
+      const result = await openWalletSidePanel(
+        { tab },
+        { windowId: tab?.windowId, tabId: tab?.id },
+      );
+      if (!result?.opened) {
+        try {
+          await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
+          if (tab?.windowId != null) {
+            await chrome.sidePanel.open({ windowId: tab.windowId });
+          } else if (tab?.id != null) {
+            await chrome.sidePanel.open({ tabId: tab.id });
+          }
+        } catch {
+          /* panel may still open on the next toolbar click */
         }
-      } catch {
-        /* ignore */
       }
+      return;
     }
+    await openOnboardingTab('#/onboarding', { tab });
   });
 }

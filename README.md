@@ -24,3 +24,7 @@ Load the **`dist/`** folder in Chrome (not the repo root).
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+---
+
+Built with ❤️ by the Platarium team

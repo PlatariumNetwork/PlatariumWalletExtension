@@ -12,7 +12,8 @@
     "@noble/hashes": "^1.7.1",
     "@noble/secp256k1": "^2.2.3",
     "@scure/bip32": "^1.6.2",
-    "@scure/bip39": "^1.5.4"
+    "@scure/bip39": "^1.5.4",
+    "qrcode-generator": "^2.0.4"
   },
   "devDependencies": {
     "esbuild": "^0.25.0"

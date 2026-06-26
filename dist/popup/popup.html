@@ -3,25 +3,54 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Platarium Wallet</title>
+    <title data-i18n="app.title">Platarium Multi Pass</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <link rel="icon" href="https://prevedere.platarium.com/logo/PlatariumWalletCLI.png" type="image/png" />
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
     <div class="app">
+      <!-- No wallet yet: redirect to full-page onboarding (home.html#/onboarding) -->
+      <section id="panel-setup-required" class="panel-setup-required hidden">
+        <div class="setup-required-inner">
+          <img
+            src="https://prevedere.platarium.com/logo/PlatariumWalletCLI.png"
+            alt="Platarium Multi Pass"
+            class="wallet-logo wallet-logo--sm"
+            width="44"
+            height="44"
+          />
+          <h1 class="pin-gate-title" data-i18n="setup.title">Set up your wallet</h1>
+          <p class="pin-gate-subtitle" data-i18n="setup.subtitle">
+            Onboarding opens in a full browser tab — like Trust Wallet — so you have enough space for your
+            recovery phrase and PIN.
+          </p>
+          <button type="button" id="btn-open-onboarding" class="btn btn-primary btn-block" data-i18n="setup.openOnboarding">
+            Open onboarding
+          </button>
+          <p class="setup-required-url mono" id="onboarding-url-hint"></p>
+        </div>
+      </section>
+
       <!-- Unlock (PIN gate — same pattern as Platarium Messenger) -->
-      <section id="panel-unlock" class="panel-unlock panel-unlock--gate">
+      <section id="panel-unlock" class="panel-unlock panel-unlock--gate hidden">
         <div class="pin-gate-inner">
           <div class="card-solid pin-gate-card">
-            <div class="pin-gate-logo" aria-hidden="true">
-              <div class="logo-ring logo-ring--sm"></div>
+            <div class="pin-gate-logo">
+              <img
+                src="https://prevedere.platarium.com/logo/PlatariumWalletCLI.png"
+                alt="Platarium Multi Pass"
+                class="wallet-logo wallet-logo--sm"
+                width="44"
+                height="44"
+              />
             </div>
-            <h1 class="pin-gate-title">Platarium Wallet</h1>
+            <h1 class="pin-gate-title" data-i18n="unlock.title">Platarium Multi Pass</h1>
             <p id="unlock-subtitle" class="pin-gate-subtitle"></p>
 
             <div id="pin-dots" class="pin-dots" aria-live="polite"></div>
@@ -31,11 +60,11 @@
             <p id="unlock-feedback" class="unlock-feedback" role="alert"></p>
 
             <details class="unlock-alt" id="unlock-alt-pass">
-              <summary>Use full encryption password instead</summary>
-              <p class="unlock-alt-hint">
+              <summary data-i18n="unlock.usePassword">Use full encryption password instead</summary>
+              <p class="unlock-alt-hint" data-i18n="unlock.passwordHint">
                 If your vault was created with letters or symbols, unlock here (same encryption as before).
               </p>
-              <label class="field-label" for="unlock-pass">Password</label>
+              <label class="field-label" for="unlock-pass" data-i18n="unlock.password">Password</label>
               <input
                 type="password"
                 id="unlock-pass"
@@ -43,262 +72,847 @@
                 autocomplete="current-password"
                 placeholder="••••••••"
               />
-              <button type="button" id="btn-unlock" class="btn btn-primary btn-block">Unlock</button>
+              <button type="button" id="btn-unlock" class="btn btn-primary btn-block" data-i18n="unlock.unlock">Unlock</button>
             </details>
           </div>
         </div>
       </section>
 
       <!-- Main -->
-      <section id="panel-main" class="panel-main hidden">
-        <header class="top-bar">
-          <div class="network-pill" id="network-pill" title="RPC endpoint">
-            <span class="dot dot-online" id="network-dot"></span>
-            <span id="network-label">Network</span>
-          </div>
-          <button type="button" id="btn-lock" class="icon-btn" title="Lock wallet" aria-label="Lock wallet">
+      <section id="panel-main" class="panel-main panel-main--home hidden">
+        <header class="top-bar top-bar--sub">
+          <button type="button" id="btn-lock" class="icon-btn" data-i18n-title="wallet.lock" data-i18n-aria="wallet.lock" title="Lock wallet" aria-label="Lock wallet">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="5" y="11" width="14" height="10" rx="2" />
               <path d="M7 11V8a5 5 0 0 1 10 0v3" />
             </svg>
           </button>
+          <div class="network-pill network-pill--sub" id="network-pill" data-i18n-title="wallet.rpcEndpoint" title="RPC endpoint">
+            <span class="dot dot-online" id="network-dot"></span>
+            <span id="network-label" data-i18n="wallet.network">Network</span>
+          </div>
         </header>
 
         <div class="scroll-region">
-          <!-- Wallet -->
-          <div id="tab-wallet" class="tab-panel">
-            <p class="page-kicker">Portfolio</p>
-            <div class="hero-card">
-              <div class="hero-top">
-                <span class="hero-label">Total balance</span>
-                <button type="button" id="btn-hero-refresh" class="icon-btn ghost" title="Refresh balance" aria-label="Refresh balance">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <!-- Wallet home -->
+          <div id="tab-wallet" class="tab-panel home-screen main-nav-panel">
+            <header class="home-profile">
+              <div class="home-profile-main">
+                <div id="home-avatar" class="home-avatar" aria-hidden="true">A</div>
+                <div class="home-profile-text">
+                  <button type="button" id="btn-home-account" class="home-account-name" aria-haspopup="dialog" aria-controls="account-picker-overlay">
+                    <span id="home-account-name">Account</span>
+                    <svg class="home-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                  </button>
+                  <button type="button" id="btn-home-copy-addr" class="home-addr-chip">
+                    <svg class="home-addr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                      <rect x="3" y="6" width="18" height="14" rx="2" />
+                      <path d="M7 6V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    <span id="home-addr-short" class="mono">—</span>
+                  </button>
+                </div>
+              </div>
+              <div class="home-profile-actions">
+                <button type="button" id="btn-home-qr" class="home-icon-btn" data-i18n-title="home.scanQr" data-i18n-aria="home.scanQr" title="Receive" aria-label="Receive">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                    <path d="M4 9V4h5M15 4h5v5M4 15v5h5M17 17h3v3" />
+                    <rect x="9" y="9" width="6" height="6" rx="1" />
+                  </svg>
+                </button>
+                <button type="button" id="btn-home-refresh" class="home-icon-btn" data-i18n-title="wallet.refreshBalance" data-i18n-aria="wallet.refreshBalance" title="Refresh" aria-label="Refresh">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                     <path d="M23 4v6h-6M1 20v-6h6" />
                     <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
                   </svg>
                 </button>
               </div>
-              <div class="hero-balance">
-                <span id="balance-display" class="balance-value">—</span>
-                <span class="balance-unit">PLP</span>
+            </header>
+
+            <select id="wallet-select" class="home-account-select" tabindex="-1" aria-hidden="true"></select>
+
+            <div class="home-balance-card">
+              <span class="home-balance-label" data-i18n="home.currentBalance">Current balance</span>
+              <div class="home-balance-row">
+                <span id="balance-display" class="home-balance-value">0</span>
+                <span class="home-balance-unit">PLP</span>
               </div>
-              <div class="account-row">
-                <div class="account-picker-wrap">
-                  <label class="sr-only" for="wallet-select">Active account</label>
-                  <select id="wallet-select" class="account-picker"></select>
+              <span id="home-balance-change" class="home-change-pill">+0.00% <span data-i18n="home.last24h">last 24 hours</span></span>
+            </div>
+
+            <div class="home-quick-actions">
+              <button type="button" id="btn-home-receive" class="home-quick-btn">
+                <span class="home-quick-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <polyline points="19 12 12 19 5 12" />
+                  </svg>
+                </span>
+                <span class="home-quick-label" data-i18n="home.receive">Receive</span>
+              </button>
+              <button type="button" id="btn-home-send" class="home-quick-btn">
+                <span class="home-quick-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7" /><polyline points="7 7 17 7 17 17" /></svg>
+                </span>
+                <span class="home-quick-label" data-i18n="wallet.send">Send</span>
+              </button>
+              <button type="button" id="btn-home-swap" class="home-quick-btn" disabled data-i18n-title="home.featureSoon" title="Coming soon">
+                <span class="home-quick-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9" /><path d="M3 11V9a4 4 0 0 1 4-4h14" /><polyline points="7 23 3 19 7 15" /><path d="M21 13v2a4 4 0 0 1-4 4H3" /></svg>
+                </span>
+                <span class="home-quick-label" data-i18n="home.featureSoon">Soon</span>
+              </button>
+              <button type="button" id="btn-home-more" class="home-quick-btn">
+                <span class="home-quick-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
+                </span>
+                <span class="home-quick-label" data-i18n="home.more">More</span>
+              </button>
+            </div>
+
+            <div class="home-section-head">
+              <h2 class="home-section-title" data-i18n="home.myAssets">My assets</h2>
+              <button type="button" id="btn-home-see-assets" class="home-link-btn" data-i18n="home.seeAll">See all</button>
+            </div>
+
+            <div class="home-asset-tabs" role="tablist" data-i18n-aria="home.assetTabs" aria-label="Asset categories">
+              <button type="button" class="home-asset-tab active" role="tab" aria-selected="true" data-i18n="home.tabCrypto">Crypto</button>
+              <button type="button" class="home-asset-tab" role="tab" aria-selected="false" disabled data-i18n="home.tabNfts">NFTs</button>
+              <button type="button" class="home-asset-tab" role="tab" aria-selected="false" disabled data-i18n="home.tabOther">Other</button>
+            </div>
+
+            <div class="home-asset-scroll">
+              <button type="button" class="home-asset-card" data-asset="PLP" aria-pressed="false">
+                <div class="home-asset-card-top">
+                  <span class="home-asset-card-icon">
+                    <img src="https://prevedere.platarium.com/logo/PlatariumWalletCLI.png" alt="" width="20" height="20" />
+                  </span>
+                  <span class="home-asset-card-name">PLP</span>
                 </div>
-                <button type="button" id="btn-copy-addr" class="btn btn-ghost btn-sm" title="Copy address">
-                  Copy
-                </button>
-              </div>
-              <p id="addr-display" class="address-chip mono" title="Full address"></p>
+                <svg id="home-spark-plp" class="home-sparkline" viewBox="0 0 120 40" aria-hidden="true"></svg>
+                <div class="home-asset-card-foot">
+                  <span id="home-plp-change" class="home-asset-change home-asset-change--up">+0.00%</span>
+                  <span class="home-asset-bal"><span id="dash-asset-native-bal" class="mono">0</span> PLP</span>
+                </div>
+              </button>
             </div>
 
-            <div class="section-head">
-              <h2 class="section-heading">Assets</h2>
-              <span class="section-tag">Platarium</span>
+            <div class="home-section-head">
+              <h2 class="home-section-title" data-i18n="home.activity">Activity</h2>
+              <button type="button" id="btn-home-see-activity" class="home-link-btn" data-i18n="home.seeAll">See all</button>
             </div>
-            <div class="card-solid card-pad-sm">
-              <ul class="asset-list">
-                <li class="asset-row">
-                  <div class="asset-icon" aria-hidden="true">P</div>
-                  <div class="asset-row-text">
-                    <span class="asset-name">PLP</span>
-                    <span class="asset-meta">Native · this network</span>
-                  </div>
-                  <div class="asset-amt-wrap">
-                    <span id="dash-asset-native-bal" class="asset-amt mono">—</span>
-                    <span class="asset-amt-suffix">PLP</span>
-                  </div>
-                </li>
-              </ul>
-              <div class="dash-divider"></div>
-              <p class="dash-row-label">Multichain <span class="pill-soon">roadmap</span></p>
-              <div class="chain-chips" aria-hidden="true">
-                <span class="chain-chip">ETH</span>
-                <span class="chain-chip">SOL</span>
-                <span class="chain-chip">MATIC</span>
-              </div>
-              <p class="dash-footnote">Additional chains will plug in as modules — no extra chains in this build.</p>
+            <div id="home-activity-list" class="home-watchlist card-solid">
+              <p class="home-watch-empty" data-i18n="home.noActivity">No recent activity</p>
+            </div>
+          </div>
+
+          <!-- All assets -->
+          <div id="tab-assets" class="tab-panel home-screen assets-screen main-nav-panel hidden">
+            <div class="settings-subhead assets-screen-head">
+              <button
+                type="button"
+                id="btn-assets-back"
+                class="settings-back-btn"
+                data-i18n-aria="assets.backToWallet"
+                aria-label="Back to wallet"
+              >‹</button>
+              <h2 class="settings-subtitle" data-i18n="home.myAssets">My assets</h2>
+            </div>
+            <div id="assets-list" class="assets-list card-solid" role="list"></div>
+          </div>
+
+          <!-- All activity -->
+          <div id="tab-activity" class="tab-panel home-screen activity-screen main-nav-panel hidden">
+            <div class="settings-subhead activity-screen-head">
+              <button
+                type="button"
+                id="btn-activity-back"
+                class="settings-back-btn"
+                data-i18n-aria="activity.backToWallet"
+                aria-label="Back to wallet"
+              >‹</button>
+              <h2 class="settings-subtitle" data-i18n="home.activity">Activity</h2>
+            </div>
+            <div id="activity-tx-list" class="activity-list card-solid" role="list"></div>
+          </div>
+
+          <!-- Asset detail + Send flow -->
+          <div id="asset-send-flow" class="asset-send-flow main-nav-panel hidden">
+            <div class="asset-send-flow-stage">
+          <div id="tab-asset" class="tab-panel home-screen asset-screen asset-send-flow-panel asset-send-flow-panel--asset hidden">
+            <div class="settings-subhead asset-screen-head">
+              <button
+                type="button"
+                id="btn-asset-back"
+                class="settings-back-btn"
+                data-i18n-aria="asset.backToWallet"
+                aria-label="Back to wallet"
+              >‹</button>
+              <h2 id="asset-page-title" class="settings-subtitle">PLP</h2>
             </div>
 
-            <div class="section-head">
-              <h2 class="section-heading">Activity</h2>
-            </div>
-            <div class="card-solid empty-state">
-              <div class="empty-icon" aria-hidden="true">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                  <path d="M9 12h6M9 16h4" />
-                </svg>
+            <div id="asset-hero-slider" class="asset-hero-slider">
+              <div class="asset-hero-stage">
+                <div class="asset-hero-panel asset-hero-panel--chart">
+                  <div class="home-balance-card asset-balance-chart-card">
+                    <div class="asset-balance-chart-top">
+                      <span class="home-balance-label asset-balance-label" data-i18n="home.currentBalance">Current balance</span>
+                      <div class="home-asset-tabs asset-chart-tabs" role="group" data-i18n-aria="asset.chartRange" aria-label="Chart range">
+                        <button type="button" class="home-asset-tab chart-range-btn active" data-range="7d">7D</button>
+                        <button type="button" class="home-asset-tab chart-range-btn" data-range="28d">28D</button>
+                        <button type="button" class="home-asset-tab chart-range-btn" data-range="all" data-i18n="asset.allTime">All</button>
+                      </div>
+                    </div>
+                    <div class="asset-balance-chart-center">
+                      <div class="home-balance-row asset-balance-row">
+                        <span id="asset-page-balance" class="home-balance-value asset-page-balance-value">0</span>
+                        <span id="asset-page-symbol" class="home-balance-unit">PLP</span>
+                      </div>
+                      <span id="asset-page-change" class="home-change-pill asset-change-pill">+0.00% <span data-i18n="home.last24h">last 24 hours</span></span>
+                    </div>
+                    <div class="asset-chart-inner">
+                      <div id="asset-chart-tooltip" class="asset-chart-tooltip hidden" role="tooltip" aria-hidden="true"></div>
+                      <svg id="asset-chart-svg" class="asset-chart-svg" viewBox="0 0 320 120" preserveAspectRatio="none" aria-hidden="true"></svg>
+                      <div id="asset-chart-hits" class="asset-chart-hits"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="asset-hero-panel asset-hero-panel--receive">
+                  <div id="asset-receive-panel" class="home-balance-card asset-balance-chart-card asset-receive-card">
+                    <div class="asset-balance-chart-top asset-receive-top">
+                      <button
+                        type="button"
+                        id="btn-receive-close"
+                        class="asset-receive-close"
+                        data-i18n-aria="asset.backToChart"
+                        aria-label="Back to chart"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <polyline points="15 18 9 12 15 6" />
+                        </svg>
+                      </button>
+                      <span class="home-balance-label asset-receive-label" data-i18n="asset.receive">Receive</span>
+                      <span class="asset-receive-top-spacer" aria-hidden="true"></span>
+                    </div>
+                    <div class="asset-receive-center">
+                      <p class="asset-receive-hint" data-i18n="asset.yourAddress">Your address</p>
+                      <div class="asset-receive-qr-wrap">
+                        <canvas id="asset-receive-qr" class="asset-receive-qr" width="148" height="148" aria-label="Address QR code"></canvas>
+                      </div>
+                      <p id="asset-receive-address" class="asset-receive-address mono"></p>
+                    </div>
+                    <div class="asset-receive-foot">
+                      <button type="button" id="btn-asset-copy-addr" class="home-change-pill asset-copy-pill" data-i18n="wallet.copy">
+                        Copy
+                      </button>
+                      <p id="asset-receive-copied" class="asset-receive-copied hidden" role="status" data-i18n="wallet.copied">Copied</p>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <p class="empty-title">No activity yet</p>
-              <p class="empty-desc">Transaction history and filters are UI-ready; indexer hooks come later.</p>
+            </div>
+
+            <div id="asset-page-follow" class="asset-page-follow">
+            <div class="home-quick-actions asset-quick-actions">
+              <button type="button" id="btn-asset-send" class="home-quick-btn">
+                <span class="home-quick-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="7" y1="17" x2="17" y2="7" />
+                    <polyline points="7 7 17 7 17 17" />
+                  </svg>
+                </span>
+                <span class="home-quick-label" data-i18n="wallet.send">Send</span>
+              </button>
+              <button type="button" id="btn-asset-receive" class="home-quick-btn">
+                <span class="home-quick-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <polyline points="19 12 12 19 5 12" />
+                  </svg>
+                </span>
+                <span class="home-quick-label" data-i18n="asset.receive">Receive</span>
+              </button>
+              <button type="button" class="home-quick-btn" disabled data-i18n-title="home.featureSoon" title="Coming soon">
+                <span class="home-quick-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="17 1 21 5 17 9" />
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                    <polyline points="7 23 3 19 7 15" />
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+                  </svg>
+                </span>
+                <span class="home-quick-label" data-i18n="home.featureSoon">Soon</span>
+              </button>
+            </div>
+
+            <div class="home-section-head">
+              <h2 class="home-section-title" data-i18n="asset.transactions">Transactions</h2>
+              <span id="asset-tx-count" class="home-tx-count">0</span>
+            </div>
+            <div id="asset-tx-list" class="home-watchlist">
+              <p class="home-watch-empty" data-i18n="asset.noTransactions">No transactions yet</p>
+            </div>
             </div>
           </div>
 
           <!-- Send -->
-          <div id="tab-send" class="tab-panel hidden">
-            <p class="page-kicker">Transfer</p>
-            <div class="section-head">
-              <h2 class="section-heading">Send</h2>
+          <div id="tab-send" class="tab-panel home-screen send-screen asset-send-flow-panel asset-send-flow-panel--send hidden">
+            <div class="settings-subhead send-screen-head">
+              <button
+                type="button"
+                id="btn-send-back"
+                class="settings-back-btn"
+                data-i18n-aria="send.backToAsset"
+                aria-label="Back to asset"
+              >‹</button>
+              <h2 class="settings-subtitle" data-i18n="send.heading">Send</h2>
             </div>
-            <div class="card-solid card-fee-strip">
-              <div class="fee-strip-row">
-                <span class="fee-strip-label">Fee preview</span>
-                <span class="fee-strip-value mono">—</span>
+
+            <div class="home-balance-card send-hero-card">
+              <span class="home-balance-label send-hero-label" data-i18n="send.sendingAsset">Sending</span>
+              <div class="send-hero-row">
+                <span class="send-hero-icon" aria-hidden="true">
+                  <img src="https://prevedere.platarium.com/logo/PlatariumWalletCLI.png" alt="" width="22" height="22" />
+                </span>
+                <span id="send-asset-display" class="send-hero-asset mono">PLP</span>
               </div>
-              <p class="dash-footnote">Gas quotes &amp; fiat conversion are placeholders until RPC exposes estimates.</p>
+              <div class="send-fee-row">
+                <span class="send-fee-label" data-i18n="send.feePreview">Fee preview</span>
+                <span class="send-fee-value mono">—</span>
+              </div>
             </div>
-            <p class="hint">
-              Sign and broadcast a gateway transaction (Platarium Core format).
-            </p>
-            <div class="card-solid">
-              <label class="field-label" for="tx-to">Recipient</label>
-              <input type="text" id="tx-to" class="field-input mono" placeholder="Px…" />
-              <label class="field-label" for="tx-amount">Amount</label>
-              <input type="text" id="tx-amount" class="field-input" value="100" />
-              <div class="two-col">
+
+            <div class="home-balance-card send-form-card">
+              <label class="send-field-label" for="tx-to" data-i18n="send.recipient">Recipient</label>
+              <input type="text" id="tx-to" class="send-field-input mono" placeholder="Px…" />
+              <label class="send-field-label" for="tx-amount" data-i18n="send.amount">Amount</label>
+              <input type="text" id="tx-amount" class="send-field-input" value="100" />
+              <div class="send-two-col">
                 <div>
-                  <label class="field-label" for="tx-fee">Fee (μPLP)</label>
-                  <input type="text" id="tx-fee" class="field-input" value="1" />
+                  <label class="send-field-label" for="tx-fee" data-i18n="send.fee">Fee (μPLP)</label>
+                  <input type="text" id="tx-fee" class="send-field-input" value="1" />
                 </div>
                 <div>
-                  <label class="field-label" for="tx-nonce">Nonce</label>
-                  <input type="number" id="tx-nonce" class="field-input" value="1" min="0" />
+                  <label class="send-field-label" for="tx-nonce" data-i18n="send.nonce">Nonce</label>
+                  <input type="number" id="tx-nonce" class="send-field-input" value="1" min="0" />
                 </div>
               </div>
-              <label class="field-label" for="tx-asset">Asset</label>
-              <input type="text" id="tx-asset" class="field-input" value="PLP" placeholder="PLP or Token:SYMBOL" />
-              <button type="button" id="btn-sign-send" class="btn btn-primary btn-block">Review &amp; send</button>
-              <pre id="send-out" class="code-block"></pre>
+              <input type="hidden" id="tx-asset" value="PLP" />
+              <div id="tx-memo-wrap" class="tx-memo-wrap">
+                <label class="send-field-label" for="tx-memo" data-i18n="send.memo">Memo tag</label>
+                <input
+                  type="text"
+                  id="tx-memo"
+                  class="send-field-input"
+                  data-i18n-placeholder="send.memoPlaceholder"
+                  placeholder="Optional destination tag"
+                  autocomplete="off"
+                />
+                <p class="send-field-note" data-i18n="send.memoFootnote">Supported for PLP and Platarium tokens. Included in transaction writes.</p>
+              </div>
+              <button type="button" id="btn-sign-send" class="send-submit-btn" data-i18n="send.reviewSend">Review &amp; send</button>
+              <p id="send-err" class="send-field-error"></p>
+            </div>
+
+            <div id="send-tx-details" class="home-watchlist card-solid send-tx-card hidden">
+              <div class="send-tx-card-head" data-i18n="send.txDetails">Transaction details</div>
+              <dl class="send-tx-list">
+                <div class="send-tx-row">
+                  <dt data-i18n="send.from">From</dt>
+                  <dd id="send-tx-from" class="mono"></dd>
+                </div>
+                <div class="send-tx-row">
+                  <dt data-i18n="send.to">To</dt>
+                  <dd id="send-tx-to" class="mono"></dd>
+                </div>
+                <div class="send-tx-row">
+                  <dt data-i18n="send.amount">Amount</dt>
+                  <dd id="send-tx-amount"></dd>
+                </div>
+                <div class="send-tx-row">
+                  <dt data-i18n="send.asset">Asset</dt>
+                  <dd id="send-tx-asset"></dd>
+                </div>
+                <div class="send-tx-row">
+                  <dt data-i18n="send.fee">Fee (μPLP)</dt>
+                  <dd id="send-tx-fee" class="mono"></dd>
+                </div>
+                <div class="send-tx-row">
+                  <dt data-i18n="send.nonce">Nonce</dt>
+                  <dd id="send-tx-nonce" class="mono"></dd>
+                </div>
+                <div class="send-tx-row">
+                  <dt data-i18n="send.status">Status</dt>
+                  <dd id="send-tx-status"></dd>
+                </div>
+                <div class="send-tx-row">
+                  <dt data-i18n="send.hash">Hash</dt>
+                  <dd id="send-tx-hash" class="mono"></dd>
+                </div>
+              </dl>
+              <div id="send-tx-memo-row" class="send-tx-memo hidden">
+                <span class="send-tx-memo-label" data-i18n="send.memo">Memo tag</span>
+                <div class="send-tx-memo-copy">
+                  <span id="send-tx-memo-value" class="mono"></span>
+                  <button type="button" id="btn-copy-memo" class="home-change-pill send-copy-pill" data-i18n="wallet.copy">Copy</button>
+                </div>
+                <p id="send-tx-memo-copied" class="send-tx-copied hidden" role="status" data-i18n="send.memoCopied">Memo tag copied to clipboard</p>
+              </div>
+              <details class="send-raw-reveal">
+                <summary data-i18n="send.rawResponse">Raw response</summary>
+                <pre id="send-out" class="send-raw-code"></pre>
+              </details>
+            </div>
+          </div>
             </div>
           </div>
 
-          <!-- Settings -->
-          <div id="tab-settings" class="tab-panel hidden">
-            <p class="page-kicker">Preferences</p>
+          <!-- Preferences -->
+          <div id="tab-settings" class="tab-panel home-screen preferences-screen main-nav-panel hidden">
+            <div class="preferences-slide-stage">
+            <div id="settings-screen-list" class="settings-screen preferences-screen-list slide-panel">
+              <h2 class="home-section-title preferences-title" data-i18n="settings.preferences">Preferences</h2>
+              <ul
+                class="settings-category-list preferences-category-list card-solid"
+                role="listbox"
+                data-i18n-aria="settings.screenTitle"
+                aria-label="Settings categories"
+              >
+                <li>
+                  <button
+                    type="button"
+                    role="option"
+                    class="settings-category-btn"
+                    data-settings-step="security"
+                  >
+                    <span class="settings-category-main">
+                      <span class="settings-cat-icon settings-cat-icon--security" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" />
+                          <path d="M9 12l2 2 4-4" />
+                        </svg>
+                      </span>
+                      <span class="settings-category-label" data-i18n="settings.security">Security</span>
+                    </span>
+                    <span class="settings-category-chevron" aria-hidden="true">›</span>
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    role="option"
+                    class="settings-category-btn"
+                    data-settings-step="language"
+                  >
+                    <span class="settings-category-main">
+                      <span class="settings-cat-icon settings-cat-icon--language" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
+                        </svg>
+                      </span>
+                      <span class="settings-category-label" data-i18n="settings.language">Language</span>
+                    </span>
+                    <span class="settings-category-chevron" aria-hidden="true">›</span>
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    role="option"
+                    class="settings-category-btn"
+                    data-settings-step="appearance"
+                  >
+                    <span class="settings-category-main">
+                      <span class="settings-cat-icon settings-cat-icon--appearance" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="13.5" cy="6.5" r="2.5" />
+                          <circle cx="17.5" cy="10.5" r="2.5" />
+                          <circle cx="8.5" cy="7.5" r="2.5" />
+                          <circle cx="6.5" cy="12.5" r="2.5" />
+                          <path d="M12 22c4.5-1 8-5 9-10-2 .5-4 0-5.5-1.5S13 8 12 6c-1 2-2.5 3.5-4.5 4.5S4 12 2 11.5c1 5 4.5 9 10 10.5z" />
+                        </svg>
+                      </span>
+                      <span class="settings-category-label" data-i18n="settings.appearance">Appearance</span>
+                    </span>
+                    <span class="settings-category-chevron" aria-hidden="true">›</span>
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    role="option"
+                    class="settings-category-btn"
+                    data-settings-step="accounts"
+                  >
+                    <span class="settings-category-main">
+                      <span class="settings-cat-icon settings-cat-icon--accounts" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                          <circle cx="9" cy="7" r="4" />
+                          <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                      </span>
+                      <span class="settings-category-label" data-i18n="settings.accounts">Accounts</span>
+                    </span>
+                    <span class="settings-category-chevron" aria-hidden="true">›</span>
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    role="option"
+                    class="settings-category-btn"
+                    data-settings-step="network"
+                  >
+                    <span class="settings-category-main">
+                      <span class="settings-cat-icon settings-cat-icon--network" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="2" />
+                          <circle cx="5" cy="6" r="2" />
+                          <circle cx="19" cy="6" r="2" />
+                          <circle cx="5" cy="18" r="2" />
+                          <circle cx="19" cy="18" r="2" />
+                          <path d="M7 6h10M7 18h10M6.5 7.5L10.5 10.5M17.5 7.5L13.5 10.5M6.5 16.5L10.5 13.5M17.5 16.5L13.5 13.5" />
+                        </svg>
+                      </span>
+                      <span class="settings-category-label" data-i18n="settings.network">Network</span>
+                    </span>
+                    <span class="settings-category-chevron" aria-hidden="true">›</span>
+                  </button>
+                </li>
+              </ul>
+            </div>
 
-            <div class="section-head">
-              <h2 class="section-heading">Security</h2>
-            </div>
-            <div class="card-solid card-pad-sm">
-              <div class="settings-row">
-                <span class="settings-k">Vault encryption</span>
-                <span class="settings-v mono">AES-256-GCM</span>
+            <!-- Security -->
+            <div id="settings-screen-security" class="settings-screen slide-panel hidden">
+              <div class="settings-subhead">
+                <button
+                  type="button"
+                  class="settings-back-btn"
+                  data-settings-back
+                  data-i18n-aria="settings.backToList"
+                  aria-label="Back to settings"
+                >‹</button>
+                <h2 class="settings-subtitle" data-i18n="settings.security">Security</h2>
               </div>
-              <div class="settings-row">
-                <span class="settings-k">Key derivation</span>
-                <span class="settings-v">PBKDF2 · local</span>
-              </div>
-              <div class="settings-row settings-row--dim">
-                <span class="settings-k">Cloud sync</span>
-                <span class="pill-soon">not enabled</span>
-              </div>
-              <div class="settings-row settings-row--dim">
-                <span class="settings-k">Phishing scanner</span>
-                <span class="pill-soon">planned</span>
-              </div>
-            </div>
-
-            <div class="section-head">
-              <h2 class="section-heading">Appearance</h2>
-            </div>
-            <div class="card-solid">
-              <p class="field-label">Theme</p>
-              <div class="theme-swatches" role="group" aria-label="Theme (preview only)">
-                <button type="button" class="theme-swatch theme-swatch--active" disabled title="Current">Dark</button>
-                <button type="button" class="theme-swatch" disabled title="Not available in this build">Light</button>
-                <button type="button" class="theme-swatch" disabled title="Not available in this build">Contrast</button>
-              </div>
-              <p class="dash-footnote">Theme packs ship later; only dark UI is bundled today.</p>
-            </div>
-
-            <div class="section-head">
-              <h2 class="section-heading">Accounts</h2>
-            </div>
-            <p class="settings-lead">Create, import, or remove accounts. Keys stay on this device (encrypted).</p>
-            <div class="card-solid">
-              <div class="two-col">
-                <div>
-                  <label class="field-label" for="new-name">New wallet name</label>
-                  <input type="text" id="new-name" class="field-input" placeholder="Account 1" />
+              <div class="card-solid card-pad-sm">
+                <div class="settings-row">
+                  <span class="settings-k" data-i18n="settings.vaultEncryption">Vault encryption</span>
+                  <span class="settings-v mono">AES-256-GCM</span>
                 </div>
-                <div>
-                  <label class="field-label" for="new-seed">Seed index</label>
-                  <input type="number" id="new-seed" class="field-input" value="0" min="0" />
+                <div class="settings-row">
+                  <span class="settings-k" data-i18n="settings.keyDerivation">Key derivation</span>
+                  <span class="settings-v">PBKDF2 · local</span>
+                </div>
+                <div class="settings-row settings-row--dim">
+                  <span class="settings-k" data-i18n="settings.cloudSync">Cloud sync</span>
+                  <span class="pill-soon" data-i18n="settings.notEnabled">not enabled</span>
+                </div>
+                <div class="settings-row settings-row--dim">
+                  <span class="settings-k" data-i18n="settings.phishingScanner">Phishing scanner</span>
+                  <span class="pill-soon" data-i18n="settings.planned">planned</span>
                 </div>
               </div>
-              <button type="button" id="btn-create" class="btn btn-primary btn-block">Create new wallet</button>
-              <details class="reveal">
-                <summary>Recovery phrase &amp; backup</summary>
-                <pre id="create-out" class="code-block"></pre>
-              </details>
-            </div>
-
-            <div class="card-solid">
-              <div class="card-heading">Import wallet</div>
-              <label class="field-label" for="rest-name">Name</label>
-              <input type="text" id="rest-name" class="field-input" placeholder="Imported" />
-              <label class="field-label" for="rest-mnemonic">Mnemonic (24 words)</label>
-              <textarea id="rest-mnemonic" class="field-input" rows="3" placeholder="word word word …"></textarea>
-              <label class="field-label" for="rest-alpha">Alphanumeric code</label>
-              <input type="text" id="rest-alpha" class="field-input" placeholder="12 characters" />
-              <label class="field-label" for="rest-seed">Seed index</label>
-              <input type="number" id="rest-seed" class="field-input" value="0" min="0" />
-              <p id="restore-err" class="field-error"></p>
-              <button type="button" id="btn-restore" class="btn btn-secondary btn-block">Import wallet</button>
-            </div>
-
-            <button type="button" id="btn-delete" class="btn btn-danger-outline btn-block settings-accounts-remove">
-              Remove selected account
-            </button>
-
-            <div class="section-head">
-              <h2 class="section-heading">Network</h2>
-            </div>
-            <div class="card-solid">
-              <label class="field-label" for="rpc-url">RPC URL</label>
-              <input type="url" id="rpc-url" class="field-input" placeholder="https://…" />
-              <button type="button" id="btn-save-rpc" class="btn btn-secondary btn-block">Save RPC</button>
-            </div>
-            <div class="card-solid">
-              <div class="card-heading">Diagnostics</div>
-              <div class="btn-row">
-                <button type="button" id="btn-balance" class="btn btn-secondary">Fetch balance</button>
-                <button type="button" id="btn-status" class="btn btn-secondary">RPC status</button>
+              <div class="card-solid seed-reveal-card">
+                <p class="seed-reveal-warning" data-i18n="settings.seedWarning">
+                  Never share your recovery phrase or alphanumeric code with anyone — including support staff,
+                  websites, or apps. Anyone with these secrets can steal your funds.
+                </p>
+                <div id="seed-reveal-gate">
+                  <p class="dash-footnote" data-i18n="settings.seedConfirmHint">
+                    Confirm your PIN or encryption password to view the recovery phrase for the active account.
+                  </p>
+                  <label class="field-label" for="seed-reveal-pass" data-i18n="settings.pinOrPassword">PIN or password</label>
+                  <input
+                    type="password"
+                    id="seed-reveal-pass"
+                    class="field-input"
+                    autocomplete="current-password"
+                    placeholder="••••••••"
+                  />
+                  <p id="seed-reveal-err" class="field-error"></p>
+                  <button type="button" id="btn-reveal-seed" class="btn btn-secondary btn-block" data-i18n="settings.showSeed">
+                    Show recovery phrase
+                  </button>
+                </div>
+                <div id="seed-reveal-content" class="seed-reveal-content hidden">
+                  <p class="backup-section-label" data-i18n="settings.mnemonic">Mnemonic</p>
+                  <div class="mnemonic-grid">
+                    <ul id="seed-reveal-mnemonic-a" class="mnemonic-word-list"></ul>
+                    <ul id="seed-reveal-mnemonic-b" class="mnemonic-word-list"></ul>
+                  </div>
+                  <p class="backup-section-label" data-i18n="settings.alphanumeric">Alphanumeric</p>
+                  <p id="seed-reveal-alpha" class="backup-value backup-value--alpha mono"></p>
+                  <div class="seed-reveal-actions">
+                    <button type="button" id="btn-copy-seed" class="btn btn-ghost btn-sm" data-i18n="settings.copyPhrase">Copy phrase</button>
+                    <button type="button" id="btn-copy-alpha" class="btn btn-ghost btn-sm" data-i18n="settings.copyAlpha">Copy alphanumeric</button>
+                    <button type="button" id="btn-hide-seed" class="btn btn-secondary btn-sm" data-i18n="settings.hide">Hide</button>
+                  </div>
+                  <p id="seed-reveal-copied" class="copy-toast hidden" role="status"></p>
+                </div>
               </div>
-              <pre id="network-out" class="code-block"></pre>
+            </div>
+
+            <!-- Language -->
+            <div id="settings-screen-language" class="settings-screen slide-panel hidden">
+              <div class="settings-subhead">
+                <button
+                  type="button"
+                  class="settings-back-btn"
+                  data-settings-back
+                  data-i18n-aria="settings.backToList"
+                  aria-label="Back to settings"
+                >‹</button>
+                <h2 class="settings-subtitle" data-i18n="settings.language">Language</h2>
+              </div>
+              <div class="card-solid">
+                <label class="field-label" for="locale-select" data-i18n="settings.languageLabel">Interface language</label>
+                <select id="locale-select" class="field-input account-picker">
+                  <option value="en">English</option>
+                  <option value="uk">Українська</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Appearance -->
+            <div id="settings-screen-appearance" class="settings-screen slide-panel hidden">
+              <div class="settings-subhead">
+                <button
+                  type="button"
+                  class="settings-back-btn"
+                  data-settings-back
+                  data-i18n-aria="settings.backToList"
+                  aria-label="Back to settings"
+                >‹</button>
+                <h2 class="settings-subtitle" data-i18n="settings.appearance">Appearance</h2>
+              </div>
+              <div class="card-solid">
+                <p class="field-label" data-i18n="settings.theme">Theme</p>
+                <div class="theme-swatches" role="group" data-i18n-aria="settings.themeAria" aria-label="Theme (preview only)">
+                  <button type="button" class="theme-swatch theme-swatch--active" disabled title="Current" data-i18n="settings.themeDark">Dark</button>
+                  <button type="button" class="theme-swatch" disabled title="Not available in this build" data-i18n="settings.themeLight">Light</button>
+                  <button type="button" class="theme-swatch" disabled title="Not available in this build" data-i18n="settings.themeContrast">Contrast</button>
+                </div>
+                <p class="dash-footnote" data-i18n="settings.themeFootnote">Theme packs ship later; only dark UI is bundled today.</p>
+              </div>
+            </div>
+
+            <!-- Accounts -->
+            <div id="settings-screen-accounts" class="settings-screen slide-panel hidden">
+              <div class="settings-subhead">
+                <button
+                  type="button"
+                  class="settings-back-btn"
+                  data-settings-back
+                  data-i18n-aria="settings.backToList"
+                  aria-label="Back to settings"
+                >‹</button>
+                <h2 class="settings-subtitle" data-i18n="settings.accounts">Accounts</h2>
+              </div>
+              <p class="settings-lead" data-i18n="settings.accountsLead">Create, import, or remove accounts. Keys stay on this device (encrypted).</p>
+              <div class="card-solid">
+                <div class="two-col">
+                  <div>
+                    <label class="field-label" for="new-name" data-i18n="settings.newWalletName">New wallet name</label>
+                    <input type="text" id="new-name" class="field-input" placeholder="Account 1" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="new-seed" data-i18n="settings.seedIndex">Seed index</label>
+                    <input type="number" id="new-seed" class="field-input" value="0" min="0" />
+                  </div>
+                </div>
+                <button type="button" id="btn-create" class="btn btn-primary btn-block" data-i18n="settings.createWallet">Create new wallet</button>
+                <p id="create-err" class="field-error"></p>
+                <details class="reveal" id="create-backup-details">
+                  <summary data-i18n="settings.recoveryBackup">Recovery phrase &amp; backup</summary>
+                  <div id="create-backup-panel" class="create-backup-panel">
+                    <p id="create-backup-empty" class="dash-footnote" data-i18n="settings.createBackupHint">
+                      Create a new wallet above to see a one-time recovery phrase here. For existing accounts, use
+                      Security → Show recovery phrase.
+                    </p>
+                    <div id="create-backup-content" class="create-backup-content hidden">
+                      <p class="seed-reveal-warning" data-i18n="settings.createBackupOnce">
+                        Save this recovery phrase now. It is only shown once after creating a wallet in this session.
+                      </p>
+                      <p class="backup-section-label" data-i18n="settings.createBackupAddress">Address</p>
+                      <p id="create-backup-address" class="backup-value mono"></p>
+                      <p class="backup-section-label" data-i18n="settings.mnemonic">Mnemonic</p>
+                      <div class="mnemonic-grid">
+                        <ul id="create-backup-mnemonic-a" class="mnemonic-word-list"></ul>
+                        <ul id="create-backup-mnemonic-b" class="mnemonic-word-list"></ul>
+                      </div>
+                      <p class="backup-section-label" data-i18n="settings.alphanumeric">Alphanumeric</p>
+                      <p id="create-backup-alpha" class="backup-value backup-value--alpha mono"></p>
+                    </div>
+                  </div>
+                </details>
+              </div>
+              <div class="card-solid card-import-wallet">
+                <div class="card-heading" data-i18n="settings.importWallet">Import wallet</div>
+                <label class="field-label" for="rest-name" data-i18n="settings.name">Name</label>
+                <input type="text" id="rest-name" class="field-input" placeholder="Imported" />
+                <p class="backup-section-label" data-i18n="settings.mnemonic">Mnemonic</p>
+                <div class="mnemonic-grid">
+                  <ul id="rest-mnemonic-a" class="mnemonic-word-list"></ul>
+                  <ul id="rest-mnemonic-b" class="mnemonic-word-list"></ul>
+                </div>
+                <div class="backup-field backup-field--bottom">
+                  <span class="backup-field-label" data-i18n="settings.alphanumeric">Alphanumeric</span>
+                  <input
+                    type="text"
+                    id="rest-alpha"
+                    class="field-input field-input--backup mono backup-value--alpha"
+                    data-i18n-placeholder="settings.alphaPlaceholder"
+                    placeholder="12 characters"
+                  />
+                </div>
+                <label class="field-label" for="rest-seed" data-i18n="settings.seedIndex">Seed index</label>
+                <input type="number" id="rest-seed" class="field-input" value="0" min="0" />
+                <p id="restore-err" class="field-error"></p>
+                <button type="button" id="btn-restore" class="btn btn-secondary btn-block" data-i18n="settings.import">Import wallet</button>
+              </div>
+              <button type="button" id="btn-delete" class="btn btn-danger-outline btn-block settings-accounts-remove" data-i18n="settings.removeAccount">
+                Remove selected account
+              </button>
+            </div>
+
+            <!-- Network -->
+            <div id="settings-screen-network" class="settings-screen slide-panel hidden">
+              <div class="settings-subhead">
+                <button
+                  type="button"
+                  class="settings-back-btn"
+                  data-settings-back
+                  data-i18n-aria="settings.backToList"
+                  aria-label="Back to settings"
+                >‹</button>
+                <h2 class="settings-subtitle" data-i18n="settings.network">Network</h2>
+              </div>
+              <div class="card-solid">
+                <label class="field-label" for="rpc-url" data-i18n="settings.rpcUrl">RPC URL</label>
+                <input type="url" id="rpc-url" class="field-input" placeholder="https://…" />
+                <button type="button" id="btn-save-rpc" class="btn btn-secondary btn-block" data-i18n="settings.saveRpc">Save RPC</button>
+              </div>
+              <div class="card-solid">
+                <div class="card-heading" data-i18n="settings.diagnostics">Diagnostics</div>
+                <div class="btn-row">
+                  <button type="button" id="btn-balance" class="btn btn-secondary" data-i18n="settings.fetchBalance">Fetch balance</button>
+                  <button type="button" id="btn-status" class="btn btn-secondary" data-i18n="settings.rpcStatus">RPC status</button>
+                </div>
+                <pre id="network-out" class="code-block hidden" aria-live="polite"></pre>
+              </div>
+            </div>
             </div>
           </div>
         </div>
 
-        <nav class="bottom-nav" aria-label="Primary">
+        <nav class="bottom-nav bottom-nav--floating" data-i18n-aria="nav.primary" aria-label="Primary">
           <div class="bottom-nav-inner">
             <button type="button" class="nav-item active" data-tab="wallet" aria-current="page">
               <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
                 <polyline points="9 22 9 12 15 12 15 22" />
               </svg>
-              <span>Wallet</span>
+              <span data-i18n="nav.home">Home</span>
             </button>
-            <button type="button" class="nav-item" data-tab="send">
+            <button type="button" class="nav-item" data-tab="assets">
               <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="22" y1="2" x2="11" y2="13" />
-                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                <circle cx="8" cy="8" r="5.5" />
+                <circle cx="16" cy="16" r="5.5" />
               </svg>
-              <span>Send</span>
+              <span data-i18n="nav.assets">Assets</span>
             </button>
             <button type="button" class="nav-item" data-tab="settings">
               <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="3" />
                 <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
               </svg>
-              <span>Settings</span>
+              <span data-i18n="nav.preferences">Preferences</span>
             </button>
           </div>
         </nav>
       </section>
+
+      <!-- Account picker (custom sheet — multi-account) -->
+      <div
+        id="account-picker-overlay"
+        class="account-picker-overlay hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="account-picker-title"
+      >
+        <button type="button" id="account-picker-backdrop" class="account-picker-backdrop" aria-label="Close"></button>
+        <div class="account-picker-sheet">
+          <div class="account-picker-handle" aria-hidden="true"></div>
+
+          <!-- List -->
+          <div id="account-picker-list-view" class="account-picker-view">
+            <h2 id="account-picker-title" class="account-picker-title" data-i18n="accounts.title">Accounts</h2>
+            <p class="account-picker-lead" data-i18n="accounts.lead">Switch between wallets - all accounts stay on this device.</p>
+            <ul id="account-picker-list" class="account-picker-list" role="listbox" data-i18n-aria="accounts.listAria" aria-label="Your accounts"></ul>
+            <div class="account-picker-footer">
+              <button type="button" id="btn-picker-create" class="btn btn-primary btn-block" data-i18n="accounts.createNew">
+                Create new wallet
+              </button>
+              <button type="button" id="btn-picker-import" class="btn btn-secondary btn-block" data-i18n="accounts.importExisting">
+                Import existing
+              </button>
+            </div>
+          </div>
+
+          <!-- Create -->
+          <div id="account-picker-create-view" class="account-picker-view hidden">
+            <div class="account-picker-subhead">
+              <button type="button" class="account-picker-back" data-picker-back aria-label="Back">‹</button>
+              <h2 class="account-picker-subtitle" data-i18n="accounts.createNew">Create new wallet</h2>
+            </div>
+            <p class="account-picker-lead" data-i18n="accounts.createLead">Adds a new account without removing existing ones.</p>
+            <label class="field-label" for="picker-new-name" data-i18n="settings.newWalletName">New wallet name</label>
+            <input type="text" id="picker-new-name" class="field-input" placeholder="Account 2" />
+            <label class="field-label" for="picker-new-seed" data-i18n="settings.seedIndex">Seed index</label>
+            <input type="number" id="picker-new-seed" class="field-input field-input--readonly" readonly tabindex="-1" aria-readonly="true" />
+            <p id="picker-create-err" class="field-error"></p>
+            <button type="button" id="btn-picker-submit-create" class="btn btn-primary btn-block" data-i18n="settings.createWallet">
+              Create new wallet
+            </button>
+          </div>
+
+          <!-- Import -->
+          <div id="account-picker-import-view" class="account-picker-view hidden">
+            <div class="account-picker-subhead">
+              <button type="button" class="account-picker-back" data-picker-back aria-label="Back">‹</button>
+              <h2 class="account-picker-subtitle" data-i18n="accounts.importExisting">Import existing</h2>
+            </div>
+            <p class="account-picker-lead" data-i18n="accounts.importLead">Import another recovery phrase as a separate account.</p>
+            <label class="field-label" for="picker-rest-name" data-i18n="settings.name">Name</label>
+            <input type="text" id="picker-rest-name" class="field-input" placeholder="Imported" />
+            <p class="backup-section-label" data-i18n="settings.mnemonic">Mnemonic</p>
+            <div class="mnemonic-grid">
+              <ul id="picker-rest-mnemonic-a" class="mnemonic-word-list"></ul>
+              <ul id="picker-rest-mnemonic-b" class="mnemonic-word-list"></ul>
+            </div>
+            <div class="backup-field backup-field--bottom">
+              <span class="backup-field-label" data-i18n="settings.alphanumeric">Alphanumeric</span>
+              <input
+                type="text"
+                id="picker-rest-alpha"
+                class="field-input field-input--backup mono backup-value--alpha"
+                data-i18n-placeholder="settings.alphaPlaceholder"
+                placeholder="12 characters"
+              />
+            </div>
+            <label class="field-label" for="picker-rest-seed" data-i18n="settings.seedIndex">Seed index</label>
+            <input type="number" id="picker-rest-seed" class="field-input" value="0" min="0" />
+            <p id="picker-restore-err" class="field-error"></p>
+            <button type="button" id="btn-picker-submit-import" class="btn btn-secondary btn-block" data-i18n="settings.import">
+              Import wallet
+            </button>
+          </div>
+        </div>
+      </div>
 
       <!-- Messenger / web: site authorization after PIN unlock -->
       <div
@@ -309,17 +923,17 @@
         aria-labelledby="site-auth-title"
       >
         <div class="site-auth-card">
-          <h2 id="site-auth-title" class="site-auth-title">Authorize website</h2>
-          <p class="site-auth-label">Site address</p>
+          <h2 id="site-auth-title" class="site-auth-title" data-i18n="siteAuth.title">Authorize website</h2>
+          <p class="site-auth-label" data-i18n="siteAuth.siteAddress">Site address</p>
           <p id="site-auth-origin" class="site-auth-origin mono"></p>
-          <p class="site-auth-lead">
-            Allow this site to sign in to Platarium Messenger using your Platarium Wallet?
+          <p class="site-auth-lead" data-i18n="siteAuth.lead">
+            Allow this site to sign in to Platarium Messenger using your Platarium Multi Pass?
           </p>
           <div class="site-auth-actions">
-            <button type="button" id="site-auth-deny" class="btn btn-secondary btn-block">
+            <button type="button" id="site-auth-deny" class="btn btn-secondary btn-block" data-i18n="siteAuth.deny">
               Deny
             </button>
-            <button type="button" id="site-auth-allow" class="btn btn-primary btn-block">
+            <button type="button" id="site-auth-allow" class="btn btn-primary btn-block" data-i18n="siteAuth.allow">
               Allow
             </button>
           </div>

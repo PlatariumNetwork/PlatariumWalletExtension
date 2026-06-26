@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Platarium Wallet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="https://prevedere.platarium.com/logo/PlatariumWalletCLI.png" type="image/png" />
+    <link rel="stylesheet" href="home.css" />
+  </head>
+  <body>
+    <div class="home-shell">
+      <header class="home-header">
+        <div class="home-header-brand">
+          <img
+            src="https://prevedere.platarium.com/logo/PlatariumWalletCLI.png"
+            alt=""
+            class="wallet-logo wallet-logo--xs"
+            width="28"
+            height="28"
+          />
+          <span>Platarium Wallet</span>
+        </div>
+      </header>
+
+      <main id="home-app" class="home-main">
+        <!-- #/onboarding -->
+        <section id="view-welcome" class="home-view hidden">
+          <div class="home-card home-card--hero">
+            <div class="onboard-hero">
+              <img
+                src="https://prevedere.platarium.com/logo/PlatariumWalletCLI.png"
+                alt="Platarium Wallet"
+                class="wallet-logo wallet-logo--lg"
+                width="72"
+                height="72"
+              />
+            </div>
+            <h1 class="onboard-title">Welcome to Platarium Wallet</h1>
+            <p class="onboard-lead">
+              Your keys stay on this device. Manage PLP and sign transactions on the Platarium network.
+            </p>
+            <div class="onboard-actions">
+              <button type="button" id="btn-welcome-create" class="btn btn-primary btn-block">
+                Create a new wallet
+              </button>
+              <button type="button" id="btn-welcome-import" class="btn btn-secondary btn-block">
+                I already have a wallet
+              </button>
+            </div>
+            <p class="onboard-footnote">
+              By continuing, you agree to keep your recovery phrase safe and never share it with anyone.
+            </p>
+          </div>
+        </section>
+
+        <!-- #/onboarding/pin/:flow -->
+        <section id="view-pin" class="home-view hidden">
+          <div class="home-card home-card--narrow">
+            <button type="button" id="btn-pin-back" class="onboard-back">← Back</button>
+            <div class="pin-gate-logo">
+              <img
+                src="https://prevedere.platarium.com/logo/PlatariumWalletCLI.png"
+                alt="Platarium Wallet"
+                class="wallet-logo wallet-logo--sm"
+                width="44"
+                height="44"
+              />
+            </div>
+            <h1 class="pin-gate-title">Set your PIN</h1>
+            <p id="pin-subtitle" class="pin-gate-subtitle"></p>
+            <div id="pin-dots" class="pin-dots" aria-live="polite"></div>
+            <div id="pin-keypad" class="pin-keypad-mount"></div>
+            <p id="pin-feedback" class="unlock-feedback" role="alert"></p>
+            <details class="unlock-alt">
+              <summary>Use full encryption password instead</summary>
+              <p class="unlock-alt-hint">
+                If you prefer letters or symbols, set your encryption password here.
+              </p>
+              <label class="field-label" for="pin-pass">Password</label>
+              <input
+                type="password"
+                id="pin-pass"
+                class="field-input"
+                autocomplete="new-password"
+                placeholder="••••••••"
+              />
+              <button type="button" id="btn-pin-pass" class="btn btn-primary btn-block">Continue</button>
+            </details>
+          </div>
+        </section>
+
+        <!-- #/onboarding/create -->
+        <section id="view-create" class="home-view hidden">
+          <div class="home-card home-card--narrow">
+            <button type="button" id="btn-create-back" class="onboard-back">← Back</button>
+            <h1 class="onboard-title onboard-title--sm">Create your wallet</h1>
+            <p class="onboard-lead">Choose a name and generate a new recovery phrase. Store it offline.</p>
+            <label class="field-label" for="create-name">Wallet name</label>
+            <input type="text" id="create-name" class="field-input" placeholder="Account 1" />
+            <label class="field-label" for="create-seed">Seed index</label>
+            <input type="number" id="create-seed" class="field-input" value="0" min="0" />
+            <button type="button" id="btn-do-create" class="btn btn-primary btn-block">Generate wallet</button>
+            <p id="create-err" class="field-error"></p>
+            <div id="create-result" class="onboard-backup hidden">
+              <p class="onboard-backup-label">Save your recovery phrase</p>
+              <p class="onboard-backup-hint">
+                Write these words down. Anyone with this phrase can access your funds.
+              </p>
+              <pre id="create-out" class="code-block onboard-mnemonic"></pre>
+              <button type="button" id="btn-create-done" class="btn btn-primary btn-block">
+                I saved my phrase — continue
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- #/onboarding/import -->
+        <section id="view-import" class="home-view hidden">
+          <div class="home-card home-card--narrow">
+            <button type="button" id="btn-import-back" class="onboard-back">← Back</button>
+            <h1 class="onboard-title onboard-title--sm">Import wallet</h1>
+            <p class="onboard-lead">Restore an existing wallet using your 24-word phrase and alphanumeric code.</p>
+            <label class="field-label" for="import-name">Wallet name</label>
+            <input type="text" id="import-name" class="field-input" placeholder="Imported" />
+            <label class="field-label" for="import-mnemonic">Mnemonic (24 words)</label>
+            <textarea id="import-mnemonic" class="field-input" rows="3" placeholder="word word word …"></textarea>
+            <label class="field-label" for="import-alpha">Alphanumeric code</label>
+            <input type="text" id="import-alpha" class="field-input" placeholder="12 characters" />
+            <label class="field-label" for="import-seed">Seed index</label>
+            <input type="number" id="import-seed" class="field-input" value="0" min="0" />
+            <p id="import-err" class="field-error"></p>
+            <button type="button" id="btn-do-import" class="btn btn-primary btn-block">Import wallet</button>
+          </div>
+        </section>
+
+        <!-- #/onboarding/complete -->
+        <section id="view-complete" class="home-view hidden">
+          <div class="home-card home-card--hero">
+            <div class="onboard-hero">
+              <img
+                src="https://prevedere.platarium.com/logo/PlatariumWalletCLI.png"
+                alt="Platarium Wallet"
+                class="wallet-logo wallet-logo--lg"
+                width="72"
+                height="72"
+              />
+            </div>
+            <h1 class="onboard-title">You're all set!</h1>
+            <p class="onboard-lead">
+              Your wallet is ready. Open the Platarium Wallet side panel from the browser toolbar to manage
+              assets and sign transactions.
+            </p>
+            <div class="onboard-actions">
+              <button type="button" id="btn-open-wallet" class="btn btn-primary btn-block">Open wallet</button>
+              <button type="button" id="btn-close-tab" class="btn btn-secondary btn-block">Close this tab</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="home.js"></script>
+  </body>
+</html>

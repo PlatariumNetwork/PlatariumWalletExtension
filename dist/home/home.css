@@ -1,0 +1,464 @@
+/* Full-page onboarding — chrome-extension://…/home.html#/onboarding */
+
+:root {
+  --zinc-950: #09090b;
+  --zinc-900: #18181b;
+  --zinc-800: #27272a;
+  --zinc-700: #3f3f46;
+  --zinc-600: #52525b;
+  --zinc-500: #71717a;
+  --zinc-400: #a1a1aa;
+  --emerald-400: #34d399;
+  --emerald-500: #10b981;
+  --emerald-600: #059669;
+  --bg-card: rgba(24, 24, 27, 0.72);
+  --text: #fafafa;
+  --text-muted: var(--zinc-400);
+  --accent: var(--emerald-400);
+  --accent-btn: var(--emerald-600);
+  --accent-glow: rgba(52, 211, 153, 0.35);
+  --danger: #f87171;
+  --radius-lg: 16px;
+  --radius-md: 10px;
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  width: 100%;
+}
+
+body {
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--text);
+  background: var(--zinc-950);
+  -webkit-font-smoothing: antialiased;
+}
+
+.home-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(16, 185, 129, 0.12), transparent),
+    var(--zinc-950);
+}
+
+.home-header {
+  flex-shrink: 0;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--zinc-800);
+  background: rgba(9, 9, 11, 0.85);
+  backdrop-filter: blur(8px);
+}
+
+.home-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 520px;
+  margin: 0 auto;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.home-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px 48px;
+}
+
+.home-view {
+  width: 100%;
+  max-width: 520px;
+  animation: home-fade-in 0.22s ease;
+}
+
+@keyframes home-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.home-card {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--zinc-800);
+  border-radius: var(--radius-lg);
+  padding: 32px 28px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+}
+
+.home-card--hero {
+  text-align: center;
+  padding: 40px 32px;
+}
+
+.home-card--narrow {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.wallet-logo {
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.wallet-logo--xs {
+  width: 28px;
+  height: 28px;
+}
+
+.wallet-logo--sm {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 16px;
+}
+
+.wallet-logo--lg {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto;
+}
+
+.pin-gate-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.onboard-hero {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.onboard-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+
+.onboard-title--sm {
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.onboard-lead {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+.home-card--hero .onboard-lead {
+  text-align: center;
+}
+
+.home-card--narrow .onboard-lead {
+  text-align: left;
+  margin-bottom: 20px;
+}
+
+.onboard-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.onboard-footnote {
+  margin: 20px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  color: var(--zinc-500);
+}
+
+.onboard-back {
+  display: inline-flex;
+  margin-bottom: 16px;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.onboard-back:hover {
+  color: var(--emerald-400);
+}
+
+.onboard-backup {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--zinc-800);
+}
+
+.onboard-backup-label {
+  margin: 0 0 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.onboard-backup-hint {
+  margin: 0 0 12px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: #fbbf24;
+}
+
+.onboard-mnemonic {
+  max-height: 200px;
+  overflow-y: auto;
+  margin-bottom: 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.pin-gate-title {
+  margin: 0;
+  text-align: center;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.pin-gate-subtitle {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--zinc-500);
+}
+
+.pin-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  margin-top: 22px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--zinc-700);
+  background: var(--zinc-950);
+  font-family: ui-monospace, monospace;
+  font-size: 1.5rem;
+  letter-spacing: 0.35em;
+}
+
+.pin-dots.pin-dots--empty {
+  font-size: 0.8125rem;
+  letter-spacing: normal;
+  color: var(--zinc-600);
+}
+
+.pin-keypad-mount {
+  margin-top: 12px;
+}
+
+.pin-keypad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.pin-keypad-row-last {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pin-keypad-spacer {
+  min-width: 0;
+}
+
+.pin-key {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--zinc-600);
+  background: rgba(39, 39, 42, 0.92);
+  padding: 13px 10px;
+  font-family: inherit;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.pin-key:hover:not(:disabled) {
+  background: var(--zinc-700);
+}
+
+.pin-key:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pin-key-back {
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px 10px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #d4d4d8;
+  background: rgba(39, 39, 42, 0.55);
+}
+
+.unlock-feedback {
+  margin: 12px 0 0;
+  min-height: 1.25rem;
+  font-size: 0.75rem;
+  text-align: center;
+  line-height: 1.45;
+}
+
+.unlock-feedback--warn {
+  color: #fbbf24;
+}
+
+.unlock-feedback--err {
+  color: var(--danger);
+}
+
+.unlock-alt {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--zinc-800);
+}
+
+.unlock-alt summary {
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--accent);
+  list-style: none;
+}
+
+.unlock-alt summary::-webkit-details-marker {
+  display: none;
+}
+
+.unlock-alt-hint {
+  margin: 12px 0 10px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.field-input {
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--zinc-700);
+  background: rgba(9, 9, 11, 0.72);
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+}
+
+.field-input:focus {
+  border-color: var(--zinc-500);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.14);
+}
+
+textarea.field-input {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.field-error {
+  margin: -4px 0 12px;
+  font-size: 12px;
+  color: var(--danger);
+  min-height: 1em;
+}
+
+.code-block {
+  margin: 0 0 12px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: rgba(9, 9, 11, 0.9);
+  border: 1px solid var(--zinc-800);
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  overflow-x: auto;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 18px;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-primary {
+  background: var(--accent-btn);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--emerald-500);
+}
+
+.btn-secondary {
+  background: var(--zinc-800);
+  color: var(--text);
+  border: 1px solid var(--zinc-600);
+}
+
+.btn-secondary:hover {
+  background: var(--zinc-700);
+}
+
+@media (min-width: 640px) {
+  .home-card--hero {
+    padding: 48px 40px;
+  }
+}
