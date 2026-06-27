@@ -1,8 +1,19 @@
-import { messages, DEFAULT_LOCALE, LOCALES } from './messages.js';
+import { messages, DEFAULT_LOCALE, LOCALES, LANGUAGE_LABELS } from './messages.js';
 
 let currentLocale = DEFAULT_LOCALE;
 
-export { LOCALES, DEFAULT_LOCALE };
+export { LOCALES, DEFAULT_LOCALE, LANGUAGE_LABELS };
+
+export function intlLocaleForLanguage(locale) {
+  const map = {
+    en: 'en-US',
+    uk: 'uk-UA',
+    ru: 'ru-RU',
+    de: 'de-DE',
+    pl: 'pl-PL',
+  };
+  return map[normalizeLocale(locale)] ?? 'en-US';
+}
 
 export function t(key, vars = {}) {
   let str = messages[currentLocale]?.[key] ?? messages[DEFAULT_LOCALE]?.[key] ?? key;

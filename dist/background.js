@@ -6313,7 +6313,7 @@ async function setRpcUrl(url) {
   s.rpcBaseUrl = url;
   await chrome.storage.local.set({ settings: s });
 }
-var VALID_LOCALES = ["en", "uk"];
+var VALID_LOCALES = ["en", "uk", "ru", "de", "pl"];
 async function setLocale(locale) {
   const s = await getSettings();
   s.locale = VALID_LOCALES.includes(locale) ? locale : "en";

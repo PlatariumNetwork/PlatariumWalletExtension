@@ -1,4 +1,4 @@
-import { t, getLocale, setLocale } from '../i18n/index.js';
+import { t, getLocale, setLocale, LOCALES, LANGUAGE_LABELS } from '../i18n/index.js';
 import {
   mountMnemonicWordInputs,
   readMnemonicFromWordInputs,
@@ -175,6 +175,14 @@ async function copyMemoTag() {
   }
 }
 
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 function renderMnemonicWordLists(mnemonic, listAId, listBId) {
   const words = String(mnemonic).trim().split(/\s+/).filter(Boolean);
   const listA = $(listAId);
@@ -186,12 +194,12 @@ function renderMnemonicWordLists(mnemonic, listAId, listBId) {
   const second = words.slice(12, 24);
   for (let i = 0; i < first.length; i++) {
     const li = document.createElement('li');
-    li.innerHTML = `<span class="mnemonic-index">${i + 1}</span><span class="mnemonic-word">${first[i]}</span>`;
+    li.innerHTML = `<span class="mnemonic-index">${i + 1}</span><span class="mnemonic-word">${escapeHtml(first[i])}</span>`;
     listA.appendChild(li);
   }
   for (let i = 0; i < second.length; i++) {
     const li = document.createElement('li');
-    li.innerHTML = `<span class="mnemonic-index">${i + 13}</span><span class="mnemonic-word">${second[i]}</span>`;
+    li.innerHTML = `<span class="mnemonic-index">${i + 13}</span><span class="mnemonic-word">${escapeHtml(second[i])}</span>`;
     listB.appendChild(li);
   }
 }
@@ -252,7 +260,10 @@ async function refreshCreateBackupPanel() {
   renderCreateBackupPanel(await loadCreateBackup());
 }
 
+let revealedWalletSecrets = null;
+
 function hideSeedReveal() {
+  revealedWalletSecrets = null;
   $('seed-reveal-content')?.classList.add('hidden');
   $('seed-reveal-gate')?.classList.remove('hidden');
   $('seed-reveal-pass').value = '';
@@ -262,6 +273,31 @@ function hideSeedReveal() {
   $('seed-reveal-mnemonic-b').innerHTML = '';
   const alpha = $('seed-reveal-alpha');
   if (alpha) alpha.textContent = '';
+  const btn = $('btn-reveal-seed');
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = t('settings.showSeed');
+  }
+}
+
+async function refreshSeedRevealGate() {
+  const hint = $('seed-reveal-hint');
+  const passField = $('seed-reveal-pass');
+  const passLabel = $('seed-reveal-pass-label');
+  if (!hint) return;
+
+  let unlocked = false;
+  try {
+    const r = await api({ method: 'isUnlocked' });
+    unlocked = !!r.unlocked;
+  } catch {
+    unlocked = false;
+  }
+
+  hint.textContent = unlocked ? t('settings.seedUnlockedHint') : t('settings.seedConfirmHint');
+  passLabel?.classList.toggle('hidden', unlocked);
+  passField?.classList.toggle('hidden', unlocked);
+  if (unlocked && passField) passField.value = '';
 }
 
 function showSeedCopyToast(message) {
@@ -284,37 +320,68 @@ async function copySeedRevealText(text, successMessage) {
 
 async function revealSeedPhrase() {
   const errEl = $('seed-reveal-err');
+  const btn = $('btn-reveal-seed');
   if (errEl) errEl.textContent = '';
-  const password = $('seed-reveal-pass')?.value || '';
-  if (!password) {
-    if (errEl) errEl.textContent = t('settings.enterPassword');
-    return;
-  }
+
   const wid = $('wallet-select').value;
   if (!wid) {
     if (errEl) errEl.textContent = t('settings.selectAccount');
     return;
   }
+
+  const password = $('seed-reveal-pass')?.value || '';
+  const prevBtnText = btn?.textContent || t('settings.showSeed');
+
   try {
-    await api({ method: 'unlock', params: { password } });
-    await rememberUnlockPassword(password);
-    $('seed-reveal-pass').value = '';
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = t('settings.seedRevealLoading');
+    }
+
+    if (password) {
+      await api({ method: 'unlock', params: { password } });
+      await rememberUnlockPassword(password);
+      $('seed-reveal-pass').value = '';
+    } else {
+      await ensureUnlocked();
+    }
+
     const secrets = await api({
       method: 'getWalletSecrets',
       params: { walletId: wid },
     });
+
+    revealedWalletSecrets = {
+      mnemonic: String(secrets.mnemonic || '').trim(),
+      alphanumeric: String(secrets.alphanumeric || '').trim(),
+    };
+
     renderMnemonicWordLists(
-      secrets.mnemonic,
+      revealedWalletSecrets.mnemonic,
       'seed-reveal-mnemonic-a',
       'seed-reveal-mnemonic-b',
     );
     const alphaEl = $('seed-reveal-alpha');
-    if (alphaEl) alphaEl.textContent = secrets.alphanumeric || '';
+    if (alphaEl) alphaEl.textContent = revealedWalletSecrets.alphanumeric;
     $('seed-reveal-gate')?.classList.add('hidden');
     $('seed-reveal-content')?.classList.remove('hidden');
     $('seed-reveal-copied')?.classList.add('hidden');
   } catch (e) {
-    if (errEl) errEl.textContent = e.message || 'Authentication failed';
+    const msg = String(e.message || '');
+    if (errEl) {
+      if (msg.includes('Wallet locked')) {
+        errEl.textContent = t('settings.walletLocked');
+      } else if (msg.includes('Wrong password')) {
+        errEl.textContent = t('settings.authFailed');
+      } else {
+        errEl.textContent = msg || t('settings.authFailed');
+      }
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = prevBtnText;
+    }
   }
 }
 
@@ -1178,6 +1245,8 @@ function showSettingsStep(step, { trigger = null } = {}) {
       $(`settings-screen-${id}`)?.classList.toggle('hidden', step !== id);
     }
     if (prev === 'security' && step !== 'security') hideSeedReveal();
+    if (step === 'security') void refreshSeedRevealGate();
+    if (step !== 'language') setLocaleDropdownOpen(false);
     if (step === 'accounts') void prepareSettingsCreateForm();
     document.querySelector('.scroll-region')?.scrollTo({ top: 0, behavior: 'instant' });
   };
@@ -1454,31 +1523,40 @@ async function openAssetPage(asset, { openReceive = false, openSend = false, tri
     updateMemoFieldVisibility();
   }
 
-  switchView(openSend ? 'send' : 'asset', { trigger });
+  const targetView = openSend ? 'send' : 'asset';
 
-  const balEl = $('asset-page-balance');
-  if (balEl) balEl.textContent = '…';
-  const txList = $('asset-tx-list');
-  if (txList) txList.innerHTML = `<p class="home-watch-empty">${t('asset.loading')}</p>`;
+  if (openReceive && homePageData?.address) {
+    renderAssetPage(homePageData);
+  } else {
+    const balEl = $('asset-page-balance');
+    if (balEl) balEl.textContent = '…';
+    const txList = $('asset-tx-list');
+    if (txList) txList.innerHTML = `<p class="home-watch-empty">${t('asset.loading')}</p>`;
+  }
+
+  await switchViewSettled(targetView, { trigger });
+
+  if (openReceive) {
+    setReceivePanel(true, trigger);
+  }
 
   const wid = $('wallet-select').value;
   const wallets = await api({ method: 'listWallets' });
   const w = wallets.find((x) => x.id === wid);
   if (!w) {
     renderAssetPage({ address: '', balance: ZERO_BALANCE, transactions: [] });
+    if (openReceive && !receivePanelOpen) setReceivePanel(true, trigger);
     return;
   }
 
   try {
     const profile = await fetchAddressProfile(w.address);
     renderAssetPage(profile);
-    if (openReceive) setReceivePanel(true, trigger);
-    else syncAssetHeroHeight({ animate: false });
+    if (!openReceive) syncAssetHeroHeight({ animate: false });
     if (asset === 'PLP') renderHomePage(profile, w.name);
   } catch {
     renderAssetPage({ address: w.address, balance: ZERO_BALANCE, transactions: [] });
-    if (openReceive) setReceivePanel(true, trigger);
-    else syncAssetHeroHeight({ animate: false });
+    if (!openReceive) syncAssetHeroHeight({ animate: false });
   }
 }
 
@@ -1511,26 +1589,22 @@ function openSendFlow(trigger = null) {
   switchView('send', { trigger: trigger ?? $('btn-asset-send') });
 }
 
-function closeSendFlow(trigger = null, { toWallet = false } = {}) {
-  if (toWallet) {
-    exitSendToWallet(trigger);
-    return;
-  }
-  $('send-err').textContent = '';
-  if (!selectedAsset) {
-    switchView('wallet', { trigger });
-    return;
-  }
-  switchView('asset', { trigger: trigger ?? $('btn-send-back') });
+function closeSendFlow(trigger = null) {
+  exitSendToWallet(trigger);
 }
 
 function switchView(view, options = {}) {
-  const { trigger = null, slideDirection: explicitDirection = null } = options;
+  const { trigger = null, slideDirection: explicitDirection = null, onSettled = null } = options;
   if (!['wallet', 'assets', 'activity', 'asset', 'send', 'settings'].includes(view)) view = 'wallet';
 
   const prevView = currentView;
-  if (prevView === view) {
+  const settle = () => {
     finalizePanelVisibility(view);
+    onSettled?.();
+  };
+
+  if (prevView === view) {
+    settle();
     return;
   }
 
@@ -1546,7 +1620,7 @@ function switchView(view, options = {}) {
       resolveViewPanelEl(prevView),
       resolveViewPanelEl(view),
       slideDirection,
-      () => finalizePanelVisibility(view),
+      settle,
     );
     return;
   }
@@ -1564,12 +1638,18 @@ function switchView(view, options = {}) {
       outgoing,
       incoming,
       slideDirection,
-      () => finalizePanelVisibility(view),
+      settle,
     );
     return;
   }
 
-  finalizePanelVisibility(view);
+  settle();
+}
+
+function switchViewSettled(view, options = {}) {
+  return new Promise((resolve) => {
+    switchView(view, { ...options, onSettled: resolve });
+  });
 }
 
 function switchTab(tab, trigger = null) {
@@ -1593,7 +1673,7 @@ function switchTab(tab, trigger = null) {
 
   if (tab === 'wallet' && (overlayView || listView)) {
     if (currentView === 'send') {
-      closeSendFlow(trigger, { toWallet: true });
+      closeSendFlow(trigger);
     } else if (currentView === 'asset') {
       closeAssetPage(trigger);
     } else if (currentView === 'assets') {
@@ -1944,17 +2024,10 @@ $('btn-copy-memo')?.addEventListener('click', () => void copyMemoTag());
 $('btn-reveal-seed')?.addEventListener('click', () => void revealSeedPhrase());
 $('btn-hide-seed')?.addEventListener('click', hideSeedReveal);
 $('btn-copy-seed')?.addEventListener('click', () => {
-  const words = [
-    ...$('seed-reveal-mnemonic-a')?.querySelectorAll('.mnemonic-word') || [],
-    ...$('seed-reveal-mnemonic-b')?.querySelectorAll('.mnemonic-word') || [],
-  ].map((el) => el.textContent);
-  void copySeedRevealText(words.join(' '), t('settings.phraseCopied'));
+  void copySeedRevealText(revealedWalletSecrets?.mnemonic || '', t('settings.phraseCopied'));
 });
 $('btn-copy-alpha')?.addEventListener('click', () => {
-  void copySeedRevealText(
-    $('seed-reveal-alpha')?.textContent?.trim() || '',
-    t('settings.alphaCopied'),
-  );
+  void copySeedRevealText(revealedWalletSecrets?.alphanumeric || '', t('settings.alphaCopied'));
 });
 $('seed-reveal-pass')?.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') void revealSeedPhrase();
@@ -1981,22 +2054,27 @@ $('btn-asset-copy-addr')?.addEventListener('click', async () => {
   const text = assetPageData?.address || $('asset-receive-address')?.textContent?.trim();
   if (!text) return;
   const toast = $('asset-receive-copied');
-  const btn = $('btn-asset-copy-addr');
   try {
     await navigator.clipboard.writeText(text);
-    toast?.classList.remove('hidden');
-    if (btn) {
-      const prev = btn.textContent;
-      btn.textContent = t('wallet.copied');
+    if (toast) {
+      toast.textContent = t('wallet.copied');
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => syncAssetHeroHeight({ animate: true }));
       setTimeout(() => {
-        btn.textContent = prev;
-        toast?.classList.add('hidden');
+        toast.classList.add('hidden');
+        requestAnimationFrame(() => syncAssetHeroHeight({ animate: true }));
       }, 2000);
     }
   } catch {
     if (toast) {
       toast.textContent = t('settings.copyFailed');
       toast.classList.remove('hidden');
+      requestAnimationFrame(() => syncAssetHeroHeight({ animate: true }));
+      setTimeout(() => {
+        toast.textContent = t('wallet.copied');
+        toast.classList.add('hidden');
+        requestAnimationFrame(() => syncAssetHeroHeight({ animate: true }));
+      }, 2600);
     }
   }
 });
@@ -2023,6 +2101,7 @@ initAccountPicker({
   getSelectedId,
   saveCreateBackup,
   ensureUnlocked,
+  updateHomeProfile,
   onAccountChanged: onAccountSwitched,
 });
 
@@ -2090,22 +2169,88 @@ $('btn-open-onboarding')?.addEventListener('click', () => {
   void openOnboardingTab('#/onboarding');
 });
 
-async function initLocale() {
-  const s = await api({ method: 'getSettings' });
-  setLocale(s.locale || 'en');
-  const sel = $('locale-select');
-  if (sel) sel.value = getLocale();
+function setLocaleDropdownOpen(open) {
+  const trigger = $('locale-select-trigger');
+  const list = $('locale-list');
+  if (!trigger || !list) return;
+  trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  list.classList.toggle('hidden', !open);
 }
 
-$('locale-select')?.addEventListener('change', async () => {
-  const locale = $('locale-select').value;
+function syncLocaleListSelection(locale) {
+  const list = $('locale-list');
+  const valueEl = $('locale-select-value');
+  if (valueEl) valueEl.textContent = LANGUAGE_LABELS[locale] ?? locale;
+  if (!list) return;
+  for (const btn of list.querySelectorAll('.locale-option')) {
+    const active = btn.dataset.locale === locale;
+    btn.classList.toggle('locale-option--active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  }
+}
+
+function renderLocaleList() {
+  const list = $('locale-list');
+  if (!list) return;
+  list.replaceChildren();
+  for (const code of LOCALES) {
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'locale-option';
+    btn.dataset.locale = code;
+    btn.setAttribute('role', 'option');
+    btn.setAttribute('aria-selected', 'false');
+
+    const label = document.createElement('span');
+    label.className = 'locale-option-label';
+    label.textContent = LANGUAGE_LABELS[code] ?? code;
+
+    btn.append(label);
+    btn.addEventListener('click', () => void selectLocale(code));
+    li.appendChild(btn);
+    list.appendChild(li);
+  }
+}
+
+async function selectLocale(locale) {
+  if (locale === getLocale()) {
+    setLocaleDropdownOpen(false);
+    return;
+  }
   await api({ method: 'setLocale', params: { locale } });
   setLocale(locale);
+  syncLocaleListSelection(locale);
+  setLocaleDropdownOpen(false);
   void updateUnlockSubtitle();
   updateNetworkPill();
   if (!$('panel-unlock').classList.contains('hidden')) {
     renderPinKeypad();
   }
+}
+
+async function initLocale() {
+  renderLocaleList();
+  const s = await api({ method: 'getSettings' });
+  setLocale(s.locale || 'en');
+  syncLocaleListSelection(getLocale());
+}
+
+$('locale-select-trigger')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const trigger = $('locale-select-trigger');
+  const open = trigger?.getAttribute('aria-expanded') === 'true';
+  setLocaleDropdownOpen(!open);
+});
+
+document.addEventListener('click', (e) => {
+  const root = $('locale-select');
+  if (!root || root.contains(e.target)) return;
+  setLocaleDropdownOpen(false);
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') setLocaleDropdownOpen(false);
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {

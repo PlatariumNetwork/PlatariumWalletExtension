@@ -15,9 +15,13 @@ let onAccountChanged = async () => {};
 let getSelectedId = async () => null;
 let saveCreateBackup = async () => {};
 let ensureUnlocked = async () => {};
+let updateHomeProfile = () => {};
 let pickerMnemonicMounted = false;
+let pickerWallets = [];
+let pickerSwitching = false;
 
 const VIEWS = ['list', 'create', 'import'];
+const SWITCH_SUCCESS_MS = 360;
 
 export function initAccountPicker(deps) {
   $ = deps.$;
@@ -30,6 +34,7 @@ export function initAccountPicker(deps) {
   getSelectedId = deps.getSelectedId;
   saveCreateBackup = deps.saveCreateBackup ?? (async () => {});
   ensureUnlocked = deps.ensureUnlocked ?? (async () => {});
+  updateHomeProfile = deps.updateHomeProfile ?? (() => {});
 
   $('account-picker-backdrop')?.addEventListener('click', closeAccountPicker);
   $('btn-picker-create')?.addEventListener('click', () => {
@@ -48,6 +53,7 @@ export function initAccountPicker(deps) {
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !$('account-picker-overlay')?.classList.contains('hidden')) {
+      if (pickerSwitching) return;
       closeAccountPicker();
     }
   });
@@ -71,6 +77,56 @@ export function showAccountPickerView(view) {
   if (view === 'import') {
     const err = $('picker-restore-err');
     if (err) err.textContent = '';
+  }
+}
+
+function clearPickerSwitchUi() {
+  pickerSwitching = false;
+  setPickerSwitchStatus('');
+  setPickerBusy(false);
+  const list = $('account-picker-list');
+  if (!list) return;
+  for (const btn of list.querySelectorAll('.account-picker-item')) {
+    btn.disabled = false;
+    btn.classList.remove('account-picker-item--switching', 'account-picker-item--success');
+  }
+}
+
+function setPickerSwitchStatus(text, { success = false } = {}) {
+  const el = $('account-picker-switch-status');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle('account-picker-switch-status--success', Boolean(text) && success);
+}
+
+function setPickerBusy(busy) {
+  $('btn-picker-create')?.toggleAttribute('disabled', busy);
+  $('btn-picker-import')?.toggleAttribute('disabled', busy);
+  const backdrop = $('account-picker-backdrop');
+  if (backdrop) backdrop.disabled = busy;
+}
+
+function markPickerSelection(id, { switching = false, success = false } = {}) {
+  const list = $('account-picker-list');
+  if (!list) return;
+  for (const btn of list.querySelectorAll('.account-picker-item')) {
+    const active = btn.dataset.walletId === id;
+    btn.classList.toggle('account-picker-item--active', active);
+    btn.classList.toggle('account-picker-item--switching', active && switching);
+    btn.classList.toggle('account-picker-item--success', active && success);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    btn.disabled = switching;
+    const check = btn.querySelector('.account-picker-item-check');
+    if (!check) continue;
+    if (active && switching) {
+      check.innerHTML = '<span class="account-picker-spinner" aria-hidden="true"></span>';
+    } else if (active && success) {
+      check.textContent = '✓';
+    } else if (active) {
+      check.textContent = '✓';
+    } else {
+      check.textContent = '';
+    }
   }
 }
 
@@ -100,6 +156,7 @@ export async function preparePickerCreateForm() {
 export async function openAccountPicker() {
   const overlay = $('account-picker-overlay');
   if (!overlay) return;
+  clearPickerSwitchUi();
   showAccountPickerView('list');
   await renderAccountPickerList();
   overlay.classList.remove('hidden');
@@ -109,17 +166,18 @@ export async function openAccountPicker() {
 export function closeAccountPicker() {
   $('account-picker-overlay')?.classList.add('hidden');
   document.body.classList.remove('account-picker-open');
+  clearPickerSwitchUi();
   showAccountPickerView('list');
 }
 
 async function renderAccountPickerList() {
   const list = $('account-picker-list');
   if (!list) return;
-  const wallets = await api({ method: 'listWallets' });
+  pickerWallets = await api({ method: 'listWallets' });
   const selectedId = (await getSelectedId()) || $('wallet-select')?.value;
 
   list.innerHTML = '';
-  if (!wallets.length) {
+  if (!pickerWallets.length) {
     const empty = document.createElement('li');
     empty.className = 'account-picker-empty';
     empty.textContent = t('accounts.empty');
@@ -127,7 +185,7 @@ async function renderAccountPickerList() {
     return;
   }
 
-  for (const w of wallets) {
+  for (const w of pickerWallets) {
     const isActive = w.id === selectedId;
     const li = document.createElement('li');
     const btn = document.createElement('button');
@@ -158,14 +216,50 @@ function escapeHtml(s) {
     .replace(/"/g, '&quot;');
 }
 
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function selectPickerAccount(id) {
+  if (pickerSwitching) return;
+
+  const currentId = $('wallet-select')?.value || (await getSelectedId());
+  if (id === currentId) {
+    closeAccountPicker();
+    return;
+  }
+
+  const wallet = pickerWallets.find((w) => w.id === id);
+  if (!wallet) return;
+
+  pickerSwitching = true;
+  setPickerBusy(true);
+  markPickerSelection(id, { switching: true });
+  setPickerSwitchStatus(t('accounts.switching', { name: wallet.name }));
+
   const sel = $('wallet-select');
   if (sel) sel.value = id;
-  await setSelectedId(id);
-  await refreshWallets();
-  await refreshHomePage();
-  await onAccountChanged();
-  closeAccountPicker();
+
+  try {
+    await setSelectedId(id);
+    updateHomeProfile(wallet);
+
+    markPickerSelection(id, { success: true });
+    setPickerSwitchStatus(t('accounts.switched', { name: wallet.name }), { success: true });
+
+    await wait(SWITCH_SUCCESS_MS);
+    closeAccountPicker();
+
+    void (async () => {
+      await refreshWallets();
+      await refreshHomePage();
+      await onAccountChanged();
+    })();
+  } catch (e) {
+    clearPickerSwitchUi();
+    await renderAccountPickerList();
+    setPickerSwitchStatus(e.message || String(e));
+  }
 }
 
 async function submitPickerCreate() {

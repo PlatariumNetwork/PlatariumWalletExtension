@@ -594,10 +594,15 @@ textarea.field-input {
 }
 
 .field-error {
-  margin: -4px 0 12px;
+  margin: 8px 0 10px;
   font-size: 12px;
+  line-height: 1.45;
   color: var(--danger);
-  min-height: 1em;
+}
+
+.field-error:empty {
+  display: none;
+  margin: 0;
 }
 
 .open-wallet-hint {
