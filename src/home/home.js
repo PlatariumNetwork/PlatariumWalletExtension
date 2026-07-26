@@ -258,7 +258,7 @@ function setOpenWalletHint(show, message) {
   }
 }
 
-/** Must call chrome.sidePanel.open from this page — not via background (user gesture is lost). */
+/** Must call chrome.sidePanel.open from this page - not via background (user gesture is lost). */
 function openSidePanelFromExtensionPage() {
   setOpenWalletHint(false);
 

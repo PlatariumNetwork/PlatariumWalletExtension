@@ -6000,6 +6000,26 @@ var wNAF2 = (n) => {
   return { p, f };
 };
 
+// src/lib/units.js
+var MICRO_PLP_PER_PLP = 1e6;
+function parseNumeric(value) {
+  if (typeof value === "number") return value;
+  if (typeof value === "bigint") return Number(value);
+  const n = parseFloat(String(value ?? "").replace(/,/g, "").trim());
+  return Number.isFinite(n) ? n : NaN;
+}
+function plpToUplp(plp) {
+  const n = parseNumeric(plp);
+  if (!Number.isFinite(n) || n <= 0) {
+    throw new Error("amount must be a positive PLP number");
+  }
+  const uplp = Math.round(n * MICRO_PLP_PER_PLP);
+  if (uplp < 1) {
+    throw new Error(`amount ${n} PLP rounds to 0 \u03BCPLP`);
+  }
+  return uplp;
+}
+
 // src/crypto/platarium-crypto.js
 etc.hmacSha256Sync = (key, ...msgs) => hmac(sha256, key, etc.concatBytes(...msgs));
 var CHARACTER_SET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -6177,17 +6197,27 @@ function normalizeAsset(asset) {
   if (s.startsWith("Token:")) return s;
   return `Token:${s}`;
 }
-function signGatewayTransaction({ from, to, asset = "PLP", amount, fee_uplp, nonce, reads = [], writes = [] }, mnemonic, alphanumeric) {
+function amountToUplp(amount, { amountIsPlp = false } = {}) {
+  const n = typeof amount === "bigint" ? Number(amount) : Number(amount);
+  if (!Number.isFinite(n) || n <= 0) {
+    throw new Error("amount must be a positive number");
+  }
+  if (amountIsPlp || !Number.isInteger(n)) {
+    return plpToUplp(n);
+  }
+  return n;
+}
+function signGatewayTransaction({ from, to, asset = "PLP", amount, fee_uplp, nonce, reads = [], writes = [], amountIsPlp = false }, mnemonic, alphanumeric) {
   const canonical = normalizeAsset(asset);
   const readsSorted = [...reads].map(String).sort();
   const writesSorted = [...writes].map(String).sort();
-  const amountNum = typeof amount === "bigint" ? Number(amount) : Number(amount);
+  const amountUplp = amountToUplp(amount, { amountIsPlp });
   const feeNum = typeof fee_uplp === "bigint" ? Number(fee_uplp) : Number(fee_uplp);
   const message = {
     from,
     to,
     asset: canonical,
-    amount: amountNum,
+    amount: amountUplp,
     fee_uplp: feeNum,
     nonce: Number(nonce),
     reads: readsSorted,
@@ -6203,13 +6233,15 @@ function signGatewayTransaction({ from, to, asset = "PLP", amount, fee_uplp, non
     from,
     to,
     asset: canonical,
-    amount: amountNum,
+    amount: amountUplp,
     fee_uplp: feeNum,
     nonce: message.nonce,
     reads: [...reads].map(String),
     writes: [...writes].map(String),
     sig_main: sigResult.signatures[0].signature_compact,
     sig_derived: sigResult.signatures[1].signature_compact,
+    pub_main: sigResult.signatures[0].pub_key,
+    pub_derived: sigResult.signatures[1].pub_key,
     _dual: sigResult
   };
 }
@@ -6321,14 +6353,14 @@ async function setLocale(locale) {
   return s.locale;
 }
 function requireUnlock() {
-  if (!sessionPassword) throw new Error("Wallet locked \u2014 enter password");
+  if (!sessionPassword) throw new Error("Wallet locked - enter password");
 }
 function sameSeed(a, b) {
   return a.mnemonic === b.mnemonic && a.alphanumeric === b.alphanumeric;
 }
 function secretsForWallet(walletId) {
   const sec = unlockedVault.get(walletId);
-  if (!sec) throw new Error("Wallet locked \u2014 enter password");
+  if (!sec) throw new Error("Wallet locked - enter password");
   return sec;
 }
 async function nextSeedIndexForSource(wallets, sourceWalletId) {

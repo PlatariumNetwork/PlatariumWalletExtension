@@ -62,5 +62,8 @@ console.assert(
     'f316f8c0ebcf4dcb538d161f44b62a777d7871ebe0c0a600324c1d8b5b78290371076d577ab88db9c5f5cd29dbc1d4e78911063239a3defa5f435b9863c4794301',
   'sig_main mismatch',
 );
+console.assert(/^[0-9a-f]{66}$/.test(gw.pub_main), `pub_main invalid: ${gw.pub_main}`);
+console.assert(/^[0-9a-f]{66}$/.test(gw.pub_derived), `pub_derived invalid: ${gw.pub_derived}`);
+console.assert(gw.pub_main !== gw.from, 'pub_main must be hex pubkey, not Px address');
 
 console.log('platarium-crypto tests: OK');

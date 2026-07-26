@@ -1,4 +1,5 @@
 import { t, getLocale, setLocale, LOCALES, LANGUAGE_LABELS } from '../i18n/index.js';
+import { formatUplpAsPlp } from '../lib/units.js';
 import {
   mountMnemonicWordInputs,
   readMnemonicFromWordInputs,
@@ -72,6 +73,49 @@ async function fetchAddressProfile(address) {
   return { address, balance, transactions };
 }
 
+async function fetchAccountQuery(address) {
+  const balRes = await api({
+    method: 'rpc',
+    params: { path: `/pg-bal/${encodeURIComponent(address)}` },
+  }).catch(() => null);
+
+  let nonce = 0;
+  let feeSpendable = 0;
+  if (balRes && typeof balRes === 'object' && balRes !== null) {
+    const n = Number(balRes.nonce);
+    if (Number.isFinite(n) && n >= 0) nonce = n;
+    const feeField = Number(balRes.fee_spendable_uplp);
+    if (Number.isFinite(feeField) && feeField >= 0) {
+      feeSpendable = feeField;
+    } else {
+      const plp = Number(balRes.balance);
+      const uplp = Number(balRes.uplp_balance);
+      const b = Number.isFinite(plp) && plp >= 0 ? plp : 0;
+      const u = Number.isFinite(uplp) && uplp >= 0 ? uplp : 0;
+      feeSpendable = b + u;
+    }
+  }
+  return { nonce, feeSpendable };
+}
+
+async function syncSendAccountState(address) {
+  const nonceEl = $('tx-nonce');
+  const feeEl = $('send-fee-available');
+  if (!address) return { nonce: 0, feeSpendable: 0 };
+  try {
+    const { nonce, feeSpendable } = await fetchAccountQuery(address);
+    if (nonceEl) nonceEl.value = String(nonce);
+    if (feeEl) {
+      feeEl.textContent = t('send.feeAvailable', { amount: String(feeSpendable) });
+    }
+    return { nonce, feeSpendable };
+  } catch {
+    if (nonceEl) nonceEl.value = '0';
+    if (feeEl) feeEl.textContent = t('send.feeAvailable', { amount: '0' });
+    return { nonce: 0, feeSpendable: 0 };
+  }
+}
+
 const SELECT_KEY = 'selectedWalletId';
 const ONBOARDING_OPENED_KEY = 'platarium_onboarding_tab_opened_v1';
 const CREATE_BACKUP_SESSION_KEY = 'platarium_popup_create_backup_v1';
@@ -123,15 +167,20 @@ function renderSendTransactionDetails(signed, response) {
 
   const set = (id, text) => {
     const el = $(id);
-    if (el) el.textContent = text ?? '—';
+    if (el) el.textContent = text ?? '-';
   };
 
   set('send-tx-from', signed.from);
   set('send-tx-to', signed.to);
-  set('send-tx-amount', String(signed.amount ?? '—'));
+  set(
+    'send-tx-amount',
+    signed.amount != null
+      ? `${formatUplpAsPlp(signed.amount, 8)} PLP (${signed.amount} μPLP)`
+      : '-',
+  );
   set('send-tx-asset', signed.asset);
-  set('send-tx-fee', String(signed.fee_uplp ?? '—'));
-  set('send-tx-nonce', String(signed.nonce ?? '—'));
+  set('send-tx-fee', signed.fee_uplp != null ? `${signed.fee_uplp} μPLP` : '-');
+  set('send-tx-nonce', String(signed.nonce ?? '-'));
   set('send-tx-hash', signed.hash);
   set('send-tx-status', formatTxStatus(response));
 
@@ -433,7 +482,7 @@ function showPanel(id) {
   }
 }
 
-/** PIN unlock — same UX pattern as MessengerPinGate + PinKeypad */
+/** PIN unlock - same UX pattern as MessengerPinGate + PinKeypad */
 const PIN_MIN = 4;
 const PIN_MAX = 12;
 const LOCKOUT_KEY = 'platarium_wallet_pin_lockout_v1';
@@ -798,17 +847,8 @@ async function refreshHeroBalance() {
 }
 
 function formatBalanceDisplay(raw) {
-  const normalized = parseBalanceValue(raw);
-  const s = String(normalized);
-  const n = parseFloat(s.replace(/,/g, ''));
-  if (Number.isFinite(n)) {
-    const rounded =
-      Math.abs(n) >= 1e12
-        ? n.toExponential(6)
-        : n.toLocaleString(undefined, { maximumFractionDigits: 12 });
-    return rounded;
-  }
-  return ZERO_BALANCE;
+  const plp = formatUplpAsPlp(parseBalanceValue(raw), 8);
+  return plp === '0' || plp ? plp : ZERO_BALANCE;
 }
 
 function showSetupRequired() {
@@ -885,7 +925,7 @@ function updateHomeProfile(wallet) {
   if (avatar) avatar.textContent = initialsFromName(wallet?.name);
   if (nameEl) nameEl.textContent = wallet?.name || t('wallet.noAccountSelected');
   if (addrShort) {
-    addrShort.textContent = wallet?.address ? shortAddress(wallet.address) : '—';
+    addrShort.textContent = wallet?.address ? shortAddress(wallet.address) : '-';
   }
 }
 
@@ -1521,6 +1561,10 @@ async function openAssetPage(asset, { openReceive = false, openSend = false, tri
     const display = $('send-asset-display');
     if (display) display.textContent = asset;
     updateMemoFieldVisibility();
+    const wid = $('wallet-select').value;
+    const wallets = await api({ method: 'listWallets' });
+    const w = wallets.find((x) => x.id === wid);
+    if (w) await syncSendAccountState(w.address);
   }
 
   const targetView = openSend ? 'send' : 'asset';
@@ -1578,7 +1622,7 @@ function exitSendToWallet(trigger = null) {
   void refreshHomePage();
 }
 
-function openSendFlow(trigger = null) {
+async function openSendFlow(trigger = null) {
   if (!selectedAsset) return;
   if (receivePanelOpen) resetReceivePanelState();
   const txAsset = $('tx-asset');
@@ -1586,6 +1630,10 @@ function openSendFlow(trigger = null) {
   const display = $('send-asset-display');
   if (display) display.textContent = selectedAsset;
   updateMemoFieldVisibility();
+  const wid = $('wallet-select').value;
+  const wallets = await api({ method: 'listWallets' });
+  const w = wallets.find((x) => x.id === wid);
+  if (w) await syncSendAccountState(w.address);
   switchView('send', { trigger: trigger ?? $('btn-asset-send') });
 }
 
@@ -1744,6 +1792,12 @@ $('wallet-select').onchange = async () => {
   await refreshHomePage();
   if (currentView === 'asset' && selectedAsset) {
     await openAssetPage(selectedAsset);
+  }
+  if (currentView === 'send') {
+    const wid = $('wallet-select').value;
+    const wallets = await api({ method: 'listWallets' });
+    const w = wallets.find((x) => x.id === wid);
+    if (w) await syncSendAccountState(w.address);
   }
 };
 
@@ -1974,6 +2028,24 @@ $('btn-sign-send').onclick = async () => {
   const memoInput = $('tx-memo')?.value?.trim() || '';
   const writes = assetSupportsMemoTag(asset) ? memoToWrites(memoInput) : [];
   try {
+    const { feeSpendable } = await syncSendAccountState(w.address);
+    const nonce = Number($('tx-nonce').value);
+    if (!Number.isFinite(nonce) || nonce < 0) {
+      $('send-err').textContent = t('send.invalidNonce');
+      return;
+    }
+    const feeUplp = Number($('tx-fee').value.trim());
+    if (!Number.isFinite(feeUplp) || feeUplp < 1) {
+      $('send-err').textContent = t('send.invalidFee');
+      return;
+    }
+    if (feeUplp > feeSpendable) {
+      $('send-err').textContent = t('send.insufficientFee', {
+        required: String(feeUplp),
+        available: String(feeSpendable),
+      });
+      return;
+    }
     const signed = await api({
       method: 'signGatewayTx',
       params: {
@@ -1983,8 +2055,9 @@ $('btn-sign-send').onclick = async () => {
           to,
           asset,
           amount: $('tx-amount').value.trim(),
+          amountIsPlp: !asset || asset === 'PLP' || !String(asset).startsWith('Token:'),
           fee_uplp: $('tx-fee').value.trim(),
-          nonce: Number($('tx-nonce').value),
+          nonce,
           reads: [],
           writes,
         },

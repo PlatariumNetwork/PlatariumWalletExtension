@@ -44,7 +44,7 @@ export function shortHash(hash) {
 }
 
 export function formatTxAge(timestamp, t) {
-  if (!timestamp) return '—';
+  if (!timestamp) return '-';
   const ts = timestamp > 1e12 ? timestamp : timestamp * 1000;
   const diff = Math.max(0, Date.now() - ts);
   const sec = Math.floor(diff / 1000);
@@ -59,7 +59,7 @@ export function formatTxAge(timestamp, t) {
 }
 
 export function formatTxDateTime(timestamp, locale) {
-  if (!timestamp) return '—';
+  if (!timestamp) return '-';
   const ts = timestamp > 1e12 ? timestamp : timestamp * 1000;
   return new Date(ts).toLocaleString(locale || undefined, {
     year: 'numeric',

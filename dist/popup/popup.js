@@ -11,7 +11,7 @@
     "nav.preferencesShort": "Prefs",
     "nav.primary": "Primary",
     "setup.title": "Set up your wallet",
-    "setup.subtitle": "Onboarding opens in a full browser tab \u2014 like Trust Wallet \u2014 so you have enough space for your recovery phrase and PIN.",
+    "setup.subtitle": "Onboarding opens in a full browser tab - like Trust Wallet - so you have enough space for your recovery phrase and PIN.",
     "setup.openOnboarding": "Open onboarding",
     "unlock.title": "Platarium Multi Pass",
     "unlock.usePassword": "Use full encryption password instead",
@@ -32,7 +32,7 @@
     "wallet.nativeMeta": "Native \xB7 this network",
     "wallet.multichain": "Multichain",
     "wallet.roadmap": "roadmap",
-    "wallet.chainsFootnote": "Additional chains will plug in as modules \u2014 no extra chains in this build.",
+    "wallet.chainsFootnote": "Additional chains will plug in as modules - no extra chains in this build.",
     "wallet.activity": "Activity",
     "wallet.noActivity": "No activity yet",
     "wallet.noActivityDesc": "Your sent and received transactions will appear here.",
@@ -93,7 +93,8 @@
     "send.feeFootnote": "Gas quotes & fiat conversion are placeholders until RPC exposes estimates.",
     "send.hint": "Sign and broadcast a gateway transaction (Platarium Core format).",
     "send.recipient": "Recipient",
-    "send.amount": "Amount",
+    "send.amount": "Amount (PLP)",
+    "send.amountHint": "Enter PLP. Converted to \u03BCPLP automatically before signing (1 PLP = 1,000,000 \u03BCPLP). Example: 0.001 PLP \u2192 1000 \u03BCPLP on-chain.",
     "send.fee": "Fee (\u03BCPLP)",
     "send.nonce": "Nonce",
     "send.asset": "Asset",
@@ -114,6 +115,10 @@
     "send.statusFailed": "Failed",
     "send.selectAccount": "Select an account first.",
     "send.recipientRequired": "Recipient address is required.",
+    "send.invalidNonce": "Invalid nonce. Refresh the send form and try again.",
+    "send.invalidFee": "Fee must be at least 1 \u03BCPLP.",
+    "send.insufficientFee": "Not enough PLP for the network fee (need {required} \u03BCPLP, {available} \u03BCPLP available from your balance).",
+    "send.feeAvailable": "Network fee is paid from your PLP balance ({amount} \u03BCPLP available).",
     "settings.backToList": "Back to preferences",
     "settings.screenTitle": "Preferences categories",
     "settings.preferences": "Preferences",
@@ -125,7 +130,7 @@
     "settings.notEnabled": "not enabled",
     "settings.planned": "planned",
     "settings.recoveryPhrase": "Recovery phrase",
-    "settings.seedWarning": "Never share your recovery phrase or alphanumeric code with anyone \u2014 including support staff, websites, or apps. Anyone with these secrets can steal your funds.",
+    "settings.seedWarning": "Never share your recovery phrase or alphanumeric code with anyone - including support staff, websites, or apps. Anyone with these secrets can steal your funds.",
     "settings.seedConfirmHint": "Confirm your PIN or encryption password to view the recovery phrase for the active account.",
     "settings.seedUnlockedHint": "Your wallet is unlocked. Tap below to view the recovery phrase for the active account.",
     "settings.seedRevealedWarning": "Do not share this recovery phrase with anyone. Anyone with these words can control your wallet.",
@@ -140,9 +145,9 @@
     "settings.hide": "Hide",
     "settings.phraseCopied": "Recovery phrase copied to clipboard",
     "settings.alphaCopied": "Alphanumeric code copied to clipboard",
-    "settings.copyFailed": "Could not copy \u2014 select and copy manually",
+    "settings.copyFailed": "Could not copy - select and copy manually",
     "settings.enterPassword": "Enter your PIN or password to continue.",
-    "settings.walletLocked": "Wallet locked \u2014 unlock with your PIN and try again.",
+    "settings.walletLocked": "Wallet locked - unlock with your PIN and try again.",
     "settings.selectAccount": "Select an account on the Wallet tab.",
     "settings.language": "Language",
     "settings.languageLabel": "Interface language",
@@ -203,7 +208,7 @@
     "nav.preferencesShort": "\u041E\u043F\u0446\u0456\u0457",
     "nav.primary": "\u0413\u043E\u043B\u043E\u0432\u043D\u0430",
     "setup.title": "\u041D\u0430\u043B\u0430\u0448\u0442\u0443\u0439\u0442\u0435 \u0433\u0430\u043C\u0430\u043D\u0435\u0446\u044C",
-    "setup.subtitle": "\u041E\u043D\u0431\u043E\u0440\u0434\u0438\u043D\u0433 \u0432\u0456\u0434\u043A\u0440\u0438\u0432\u0430\u0454\u0442\u044C\u0441\u044F \u0432 \u043E\u043A\u0440\u0435\u043C\u0456\u0439 \u0432\u043A\u043B\u0430\u0434\u0446\u0456 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430 \u2014 \u044F\u043A \u0443 Trust Wallet \u2014 \u0449\u043E\u0431 \u0431\u0443\u043B\u043E \u0434\u043E\u0441\u0442\u0430\u0442\u043D\u044C\u043E \u043C\u0456\u0441\u0446\u044F \u0434\u043B\u044F recovery phrase \u0442\u0430 PIN.",
+    "setup.subtitle": "\u041E\u043D\u0431\u043E\u0440\u0434\u0438\u043D\u0433 \u0432\u0456\u0434\u043A\u0440\u0438\u0432\u0430\u0454\u0442\u044C\u0441\u044F \u0432 \u043E\u043A\u0440\u0435\u043C\u0456\u0439 \u0432\u043A\u043B\u0430\u0434\u0446\u0456 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430 - \u044F\u043A \u0443 Trust Wallet - \u0449\u043E\u0431 \u0431\u0443\u043B\u043E \u0434\u043E\u0441\u0442\u0430\u0442\u043D\u044C\u043E \u043C\u0456\u0441\u0446\u044F \u0434\u043B\u044F recovery phrase \u0442\u0430 PIN.",
     "setup.openOnboarding": "\u0412\u0456\u0434\u043A\u0440\u0438\u0442\u0438 \u043E\u043D\u0431\u043E\u0440\u0434\u0438\u043D\u0433",
     "unlock.title": "Platarium Multi Pass",
     "unlock.usePassword": "\u0412\u0438\u043A\u043E\u0440\u0438\u0441\u0442\u0430\u0442\u0438 \u043F\u043E\u0432\u043D\u0438\u0439 \u043F\u0430\u0440\u043E\u043B\u044C \u0448\u0438\u0444\u0440\u0443\u0432\u0430\u043D\u043D\u044F",
@@ -224,7 +229,7 @@
     "wallet.nativeMeta": "\u041D\u0430\u0442\u0438\u0432\u043D\u0438\u0439 \xB7 \u0446\u044F \u043C\u0435\u0440\u0435\u0436\u0430",
     "wallet.multichain": "\u041C\u0443\u043B\u044C\u0442\u0438\u0447\u0435\u0439\u043D",
     "wallet.roadmap": "\u043D\u0435\u0437\u0430\u0431\u0430\u0440\u043E\u043C",
-    "wallet.chainsFootnote": "\u0414\u043E\u0434\u0430\u0442\u043A\u043E\u0432\u0456 \u043C\u0435\u0440\u0435\u0436\u0456 \u043F\u0456\u0434\u043A\u043B\u044E\u0447\u0430\u0442\u044C\u0441\u044F \u044F\u043A \u043C\u043E\u0434\u0443\u043B\u0456 \u2014 \u0443 \u0446\u0456\u0439 \u0437\u0431\u0456\u0440\u0446\u0456 \u043B\u0438\u0448\u0435 Platarium.",
+    "wallet.chainsFootnote": "\u0414\u043E\u0434\u0430\u0442\u043A\u043E\u0432\u0456 \u043C\u0435\u0440\u0435\u0436\u0456 \u043F\u0456\u0434\u043A\u043B\u044E\u0447\u0430\u0442\u044C\u0441\u044F \u044F\u043A \u043C\u043E\u0434\u0443\u043B\u0456 - \u0443 \u0446\u0456\u0439 \u0437\u0431\u0456\u0440\u0446\u0456 \u043B\u0438\u0448\u0435 Platarium.",
     "wallet.activity": "\u0410\u043A\u0442\u0438\u0432\u043D\u0456\u0441\u0442\u044C",
     "wallet.noActivity": "\u0429\u0435 \u043D\u0435\u043C\u0430\u0454 \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0441\u0442\u0456",
     "wallet.noActivityDesc": "\u0422\u0443\u0442 \u0437\u02BC\u044F\u0432\u043B\u044F\u0442\u044C\u0441\u044F \u043D\u0430\u0434\u0456\u0441\u043B\u0430\u043D\u0456 \u0442\u0430 \u043E\u0442\u0440\u0438\u043C\u0430\u043D\u0456 \u0442\u0440\u0430\u043D\u0437\u0430\u043A\u0446\u0456\u0457.",
@@ -250,7 +255,7 @@
     "assets.empty": "\u0429\u0435 \u043D\u0435\u043C\u0430\u0454 \u0430\u043A\u0442\u0438\u0432\u0456\u0432",
     "activity.backToWallet": "\u041D\u0430\u0437\u0430\u0434 \u0434\u043E \u0433\u0430\u043C\u0430\u043D\u0446\u044F",
     "accounts.title": "\u0410\u043A\u0430\u0443\u043D\u0442\u0438",
-    "accounts.lead": "\u041F\u0435\u0440\u0435\u043C\u0438\u043A\u0430\u0439\u0442\u0435 \u0433\u0430\u043C\u0430\u043D\u0446\u0456 \u2014 \u0443\u0441\u0456 \u0430\u043A\u0430\u0443\u043D\u0442\u0438 \u0437\u0430\u043B\u0438\u0448\u0430\u044E\u0442\u044C\u0441\u044F \u043D\u0430 \u043F\u0440\u0438\u0441\u0442\u0440\u043E\u0457.",
+    "accounts.lead": "\u041F\u0435\u0440\u0435\u043C\u0438\u043A\u0430\u0439\u0442\u0435 \u0433\u0430\u043C\u0430\u043D\u0446\u0456 - \u0443\u0441\u0456 \u0430\u043A\u0430\u0443\u043D\u0442\u0438 \u0437\u0430\u043B\u0438\u0448\u0430\u044E\u0442\u044C\u0441\u044F \u043D\u0430 \u043F\u0440\u0438\u0441\u0442\u0440\u043E\u0457.",
     "accounts.listAria": "\u0412\u0430\u0448\u0456 \u0430\u043A\u0430\u0443\u043D\u0442\u0438",
     "accounts.createNew": "\u0421\u0442\u0432\u043E\u0440\u0438\u0442\u0438 \u043D\u043E\u0432\u0438\u0439 \u0433\u0430\u043C\u0430\u043D\u0435\u0446\u044C",
     "accounts.importExisting": "\u0406\u043C\u043F\u043E\u0440\u0442\u0443\u0432\u0430\u0442\u0438 \u0456\u0441\u043D\u0443\u044E\u0447\u0438\u0439",
@@ -282,10 +287,11 @@
     "asset.self": "\u0421\u043E\u0431\u0456",
     "send.heading": "\u041D\u0430\u0434\u0456\u0441\u043B\u0430\u0442\u0438",
     "send.feePreview": "\u041F\u043E\u043F\u0435\u0440\u0435\u0434\u043D\u0456\u0439 fee",
-    "send.feeFootnote": "\u041A\u043E\u0442\u0438\u0440\u0443\u0432\u0430\u043D\u043D\u044F gas \u0456 \u0444\u0456\u0430\u0442 \u2014 \u0437\u0430\u0433\u043B\u0443\u0448\u043A\u0438, \u0434\u043E\u043A\u0438 RPC \u043D\u0435 \u043D\u0430\u0434\u0430\u0441\u0442\u044C \u043E\u0446\u0456\u043D\u043A\u0438.",
+    "send.feeFootnote": "\u041A\u043E\u0442\u0438\u0440\u0443\u0432\u0430\u043D\u043D\u044F gas \u0456 \u0444\u0456\u0430\u0442 - \u0437\u0430\u0433\u043B\u0443\u0448\u043A\u0438, \u0434\u043E\u043A\u0438 RPC \u043D\u0435 \u043D\u0430\u0434\u0430\u0441\u0442\u044C \u043E\u0446\u0456\u043D\u043A\u0438.",
     "send.hint": "\u041F\u0456\u0434\u043F\u0438\u0441 \u0456 \u0432\u0456\u0434\u043F\u0440\u0430\u0432\u043A\u0430 gateway-\u0442\u0440\u0430\u043D\u0437\u0430\u043A\u0446\u0456\u0457 (\u0444\u043E\u0440\u043C\u0430\u0442 Platarium Core).",
     "send.recipient": "\u041E\u0442\u0440\u0438\u043C\u0443\u0432\u0430\u0447",
-    "send.amount": "\u0421\u0443\u043C\u0430",
+    "send.amount": "\u0421\u0443\u043C\u0430 (PLP)",
+    "send.amountHint": "\u0412\u0432\u043E\u0434\u044C\u0442\u0435 PLP. \u041F\u0435\u0440\u0435\u0434 \u043F\u0456\u0434\u043F\u0438\u0441\u043E\u043C \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u043D\u043E \u0432 \u03BCPLP (1 PLP = 1 000 000 \u03BCPLP). \u041F\u0440\u0438\u043A\u043B\u0430\u0434: 0.001 PLP \u2192 1000 \u03BCPLP \u0443 \u043C\u0435\u0440\u0435\u0436\u0456.",
     "send.fee": "Fee (\u03BCPLP)",
     "send.nonce": "Nonce",
     "send.asset": "\u0410\u043A\u0442\u0438\u0432",
@@ -306,6 +312,10 @@
     "send.statusFailed": "\u041F\u043E\u043C\u0438\u043B\u043A\u0430",
     "send.selectAccount": "\u0421\u043F\u043E\u0447\u0430\u0442\u043A\u0443 \u043E\u0431\u0435\u0440\u0456\u0442\u044C \u0430\u043A\u0430\u0443\u043D\u0442.",
     "send.recipientRequired": "\u041F\u043E\u0442\u0440\u0456\u0431\u043D\u0430 \u0430\u0434\u0440\u0435\u0441\u0430 \u043E\u0442\u0440\u0438\u043C\u0443\u0432\u0430\u0447\u0430.",
+    "send.invalidNonce": "\u041D\u0435\u0432\u0456\u0440\u043D\u0438\u0439 nonce. \u041E\u043D\u043E\u0432\u0456\u0442\u044C \u0444\u043E\u0440\u043C\u0443 \u0432\u0456\u0434\u043F\u0440\u0430\u0432\u043A\u0438 \u0442\u0430 \u0441\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0437\u043D\u043E\u0432\u0443.",
+    "send.invalidFee": "\u041A\u043E\u043C\u0456\u0441\u0456\u044F \u043C\u0430\u0454 \u0431\u0443\u0442\u0438 \u0449\u043E\u043D\u0430\u0439\u043C\u0435\u043D\u0448\u0435 1 \u03BCPLP.",
+    "send.insufficientFee": "\u041D\u0435\u0434\u043E\u0441\u0442\u0430\u0442\u043D\u044C\u043E PLP \u0434\u043B\u044F \u043A\u043E\u043C\u0456\u0441\u0456\u0457 \u043C\u0435\u0440\u0435\u0436\u0456 (\u043F\u043E\u0442\u0440\u0456\u0431\u043D\u043E {required} \u03BCPLP, \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E {available} \u03BCPLP \u0437 \u0431\u0430\u043B\u0430\u043D\u0441\u0443).",
+    "send.feeAvailable": "\u041A\u043E\u043C\u0456\u0441\u0456\u044F \u043C\u0435\u0440\u0435\u0436\u0456 \u0441\u043F\u0438\u0441\u0443\u0454\u0442\u044C\u0441\u044F \u0437 PLP-\u0431\u0430\u043B\u0430\u043D\u0441\u0443 (\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E {amount} \u03BCPLP).",
     "settings.backToList": "\u041D\u0430\u0437\u0430\u0434 \u0434\u043E \u043D\u0430\u043B\u0430\u0448\u0442\u0443\u0432\u0430\u043D\u044C",
     "settings.screenTitle": "\u041A\u0430\u0442\u0435\u0433\u043E\u0440\u0456\u0457 \u043D\u0430\u043B\u0430\u0448\u0442\u0443\u0432\u0430\u043D\u044C",
     "settings.preferences": "\u041D\u0430\u043B\u0430\u0448\u0442\u0443\u0432\u0430\u043D\u043D\u044F",
@@ -317,10 +327,10 @@
     "settings.notEnabled": "\u043D\u0435 \u0443\u0432\u0456\u043C\u043A\u043D\u0435\u043D\u043E",
     "settings.planned": "\u0437\u0430\u043F\u043B\u0430\u043D\u043E\u0432\u0430\u043D\u043E",
     "settings.recoveryPhrase": "Recovery phrase",
-    "settings.seedWarning": "\u041D\u0456\u043A\u043E\u043B\u0438 \u043D\u0435 \u0434\u0456\u043B\u0456\u0442\u044C\u0441\u044F recovery phrase \u0430\u0431\u043E alphanumeric code \u0437 \u0442\u0440\u0435\u0442\u0456\u043C\u0438 \u0441\u0442\u043E\u0440\u043E\u043D\u0430\u043C\u0438 \u2014 \u0432\u043A\u043B\u044E\u0447\u043D\u043E \u0437 \u043F\u0456\u0434\u0442\u0440\u0438\u043C\u043A\u043E\u044E, \u0441\u0430\u0439\u0442\u0430\u043C\u0438 \u0442\u0430 \u0434\u043E\u0434\u0430\u0442\u043A\u0430\u043C\u0438. \u0425\u0442\u043E \u043C\u0430\u0454 \u0446\u0456 \u0441\u0435\u043A\u0440\u0435\u0442\u0438 \u2014 \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u044E\u0454 \u0432\u0430\u0448\u0456 \u043A\u043E\u0448\u0442\u0438.",
+    "settings.seedWarning": "\u041D\u0456\u043A\u043E\u043B\u0438 \u043D\u0435 \u0434\u0456\u043B\u0456\u0442\u044C\u0441\u044F recovery phrase \u0430\u0431\u043E alphanumeric code \u0437 \u0442\u0440\u0435\u0442\u0456\u043C\u0438 \u0441\u0442\u043E\u0440\u043E\u043D\u0430\u043C\u0438 - \u0432\u043A\u043B\u044E\u0447\u043D\u043E \u0437 \u043F\u0456\u0434\u0442\u0440\u0438\u043C\u043A\u043E\u044E, \u0441\u0430\u0439\u0442\u0430\u043C\u0438 \u0442\u0430 \u0434\u043E\u0434\u0430\u0442\u043A\u0430\u043C\u0438. \u0425\u0442\u043E \u043C\u0430\u0454 \u0446\u0456 \u0441\u0435\u043A\u0440\u0435\u0442\u0438 - \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u044E\u0454 \u0432\u0430\u0448\u0456 \u043A\u043E\u0448\u0442\u0438.",
     "settings.seedConfirmHint": "\u041F\u0456\u0434\u0442\u0432\u0435\u0440\u0434\u0456\u0442\u044C PIN \u0430\u0431\u043E \u043F\u0430\u0440\u043E\u043B\u044C \u0448\u0438\u0444\u0440\u0443\u0432\u0430\u043D\u043D\u044F, \u0449\u043E\u0431 \u043F\u0435\u0440\u0435\u0433\u043B\u044F\u043D\u0443\u0442\u0438 recovery phrase \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0433\u043E \u0430\u043A\u0430\u0443\u043D\u0442\u0430.",
     "settings.seedUnlockedHint": "\u0413\u0430\u043C\u0430\u043D\u0435\u0446\u044C \u0440\u043E\u0437\u0431\u043B\u043E\u043A\u043E\u0432\u0430\u043D\u043E. \u041D\u0430\u0442\u0438\u0441\u043D\u0456\u0442\u044C \u043D\u0438\u0436\u0447\u0435, \u0449\u043E\u0431 \u043F\u0435\u0440\u0435\u0433\u043B\u044F\u043D\u0443\u0442\u0438 recovery phrase \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0433\u043E \u0430\u043A\u0430\u0443\u043D\u0442\u0430.",
-    "settings.seedRevealedWarning": "\u041D\u0435 \u0434\u0456\u043B\u0456\u0442\u044C\u0441\u044F \u0446\u0456\u0454\u044E recovery phrase \u0437 \u0456\u043D\u0448\u0438\u043C\u0438. \u0425\u0442\u043E \u043C\u0430\u0454 \u0446\u0456 \u0441\u043B\u043E\u0432\u0430 \u2014 \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u044E\u0454 \u0432\u0430\u0448 \u0433\u0430\u043C\u0430\u043D\u0435\u0446\u044C.",
+    "settings.seedRevealedWarning": "\u041D\u0435 \u0434\u0456\u043B\u0456\u0442\u044C\u0441\u044F \u0446\u0456\u0454\u044E recovery phrase \u0437 \u0456\u043D\u0448\u0438\u043C\u0438. \u0425\u0442\u043E \u043C\u0430\u0454 \u0446\u0456 \u0441\u043B\u043E\u0432\u0430 - \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u044E\u0454 \u0432\u0430\u0448 \u0433\u0430\u043C\u0430\u043D\u0435\u0446\u044C.",
     "settings.seedRevealLoading": "\u041F\u0435\u0440\u0435\u0432\u0456\u0440\u043A\u0430\u2026",
     "settings.authFailed": "\u041F\u043E\u043C\u0438\u043B\u043A\u0430 \u0430\u0432\u0442\u0435\u043D\u0442\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457. \u041F\u0435\u0440\u0435\u0432\u0456\u0440\u0442\u0435 PIN \u0430\u0431\u043E \u043F\u0430\u0440\u043E\u043B\u044C.",
     "settings.pinOrPassword": "PIN \u0430\u0431\u043E \u043F\u0430\u0440\u043E\u043B\u044C",
@@ -332,9 +342,9 @@
     "settings.hide": "\u041F\u0440\u0438\u0445\u043E\u0432\u0430\u0442\u0438",
     "settings.phraseCopied": "Recovery phrase \u0441\u043A\u043E\u043F\u0456\u0439\u043E\u0432\u0430\u043D\u043E",
     "settings.alphaCopied": "Alphanumeric code \u0441\u043A\u043E\u043F\u0456\u0439\u043E\u0432\u0430\u043D\u043E",
-    "settings.copyFailed": "\u041D\u0435 \u0432\u0434\u0430\u043B\u043E\u0441\u044F \u0441\u043A\u043E\u043F\u0456\u044E\u0432\u0430\u0442\u0438 \u2014 \u0432\u0438\u0434\u0456\u043B\u0456\u0442\u044C \u0456 \u0441\u043A\u043E\u043F\u0456\u044E\u0439\u0442\u0435 \u0432\u0440\u0443\u0447\u043D\u0443",
+    "settings.copyFailed": "\u041D\u0435 \u0432\u0434\u0430\u043B\u043E\u0441\u044F \u0441\u043A\u043E\u043F\u0456\u044E\u0432\u0430\u0442\u0438 - \u0432\u0438\u0434\u0456\u043B\u0456\u0442\u044C \u0456 \u0441\u043A\u043E\u043F\u0456\u044E\u0439\u0442\u0435 \u0432\u0440\u0443\u0447\u043D\u0443",
     "settings.enterPassword": "\u0412\u0432\u0435\u0434\u0456\u0442\u044C PIN \u0430\u0431\u043E \u043F\u0430\u0440\u043E\u043B\u044C.",
-    "settings.walletLocked": "\u0413\u0430\u043C\u0430\u043D\u0435\u0446\u044C \u0437\u0430\u0431\u043B\u043E\u043A\u043E\u0432\u0430\u043D\u043E \u2014 \u0440\u043E\u0437\u0431\u043B\u043E\u043A\u0443\u0439\u0442\u0435 PIN \u0456 \u0441\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0437\u043D\u043E\u0432\u0443.",
+    "settings.walletLocked": "\u0413\u0430\u043C\u0430\u043D\u0435\u0446\u044C \u0437\u0430\u0431\u043B\u043E\u043A\u043E\u0432\u0430\u043D\u043E - \u0440\u043E\u0437\u0431\u043B\u043E\u043A\u0443\u0439\u0442\u0435 PIN \u0456 \u0441\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0437\u043D\u043E\u0432\u0443.",
     "settings.selectAccount": "\u041E\u0431\u0435\u0440\u0456\u0442\u044C \u0430\u043A\u0430\u0443\u043D\u0442 \u043D\u0430 \u0432\u043A\u043B\u0430\u0434\u0446\u0456 \u0413\u0430\u043C\u0430\u043D\u0435\u0446\u044C.",
     "settings.language": "\u041C\u043E\u0432\u0430",
     "settings.languageLabel": "\u041C\u043E\u0432\u0430 \u0456\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441\u0443",
@@ -351,7 +361,7 @@
     "settings.seedIndex": "Seed index",
     "settings.createWallet": "\u0421\u0442\u0432\u043E\u0440\u0438\u0442\u0438 \u0433\u0430\u043C\u0430\u043D\u0435\u0446\u044C",
     "settings.recoveryBackup": "Recovery phrase \u0442\u0430 backup",
-    "settings.createBackupHint": "\u0421\u0442\u0432\u043E\u0440\u0456\u0442\u044C \u043D\u043E\u0432\u0438\u0439 \u0433\u0430\u043C\u0430\u043D\u0435\u0446\u044C \u0432\u0438\u0449\u0435, \u0449\u043E\u0431 \u043F\u043E\u0431\u0430\u0447\u0438\u0442\u0438 recovery phrase (\u043E\u0434\u0438\u043D \u0440\u0430\u0437). \u0414\u043B\u044F \u043D\u0430\u044F\u0432\u043D\u0438\u0445 \u0430\u043A\u0430\u0443\u043D\u0442\u0456\u0432 \u2014 \u0411\u0435\u0437\u043F\u0435\u043A\u0430 \u2192 \u041F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 recovery phrase.",
+    "settings.createBackupHint": "\u0421\u0442\u0432\u043E\u0440\u0456\u0442\u044C \u043D\u043E\u0432\u0438\u0439 \u0433\u0430\u043C\u0430\u043D\u0435\u0446\u044C \u0432\u0438\u0449\u0435, \u0449\u043E\u0431 \u043F\u043E\u0431\u0430\u0447\u0438\u0442\u0438 recovery phrase (\u043E\u0434\u0438\u043D \u0440\u0430\u0437). \u0414\u043B\u044F \u043D\u0430\u044F\u0432\u043D\u0438\u0445 \u0430\u043A\u0430\u0443\u043D\u0442\u0456\u0432 - \u0411\u0435\u0437\u043F\u0435\u043A\u0430 \u2192 \u041F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 recovery phrase.",
     "settings.createBackupOnce": "\u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044C recovery phrase \u0437\u0430\u0440\u0430\u0437. \u0412\u043E\u043D\u0430 \u043F\u043E\u043A\u0430\u0437\u0443\u0454\u0442\u044C\u0441\u044F \u043B\u0438\u0448\u0435 \u043E\u0434\u0438\u043D \u0440\u0430\u0437 \u043F\u0456\u0441\u043B\u044F \u0441\u0442\u0432\u043E\u0440\u0435\u043D\u043D\u044F \u0433\u0430\u043C\u0430\u043D\u0446\u044F \u0432 \u0446\u0456\u0439 \u0441\u0435\u0441\u0456\u0457.",
     "settings.createBackupAddress": "\u0410\u0434\u0440\u0435\u0441\u0430",
     "settings.importWallet": "\u0406\u043C\u043F\u043E\u0440\u0442 \u0433\u0430\u043C\u0430\u043D\u0446\u044F",
@@ -395,7 +405,7 @@
     "nav.preferencesShort": "\u041E\u043F\u0446\u0438\u0438",
     "nav.primary": "\u0413\u043B\u0430\u0432\u043D\u0430\u044F",
     "setup.title": "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u0442\u0435 \u043A\u043E\u0448\u0435\u043B\u0451\u043A",
-    "setup.subtitle": "\u041E\u043D\u0431\u043E\u0440\u0434\u0438\u043D\u0433 \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u0432 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E\u0439 \u0432\u043A\u043B\u0430\u0434\u043A\u0435 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430 \u2014 \u043A\u0430\u043A \u0432 Trust Wallet \u2014 \u0447\u0442\u043E\u0431\u044B \u0431\u044B\u043B\u043E \u0434\u043E\u0441\u0442\u0430\u0442\u043E\u0447\u043D\u043E \u043C\u0435\u0441\u0442\u0430 \u0434\u043B\u044F recovery phrase \u0438 PIN.",
+    "setup.subtitle": "\u041E\u043D\u0431\u043E\u0440\u0434\u0438\u043D\u0433 \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u0432 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E\u0439 \u0432\u043A\u043B\u0430\u0434\u043A\u0435 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430 - \u043A\u0430\u043A \u0432 Trust Wallet - \u0447\u0442\u043E\u0431\u044B \u0431\u044B\u043B\u043E \u0434\u043E\u0441\u0442\u0430\u0442\u043E\u0447\u043D\u043E \u043C\u0435\u0441\u0442\u0430 \u0434\u043B\u044F recovery phrase \u0438 PIN.",
     "setup.openOnboarding": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043E\u043D\u0431\u043E\u0440\u0434\u0438\u043D\u0433",
     "unlock.title": "Platarium Multi Pass",
     "unlock.usePassword": "\u0418\u0441\u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u044C \u043F\u043E\u043B\u043D\u044B\u0439 \u043F\u0430\u0440\u043E\u043B\u044C \u0448\u0438\u0444\u0440\u043E\u0432\u0430\u043D\u0438\u044F",
@@ -416,7 +426,7 @@
     "wallet.nativeMeta": "\u041D\u0430\u0442\u0438\u0432\u043D\u044B\u0439 \xB7 \u044D\u0442\u0430 \u0441\u0435\u0442\u044C",
     "wallet.multichain": "\u041C\u0443\u043B\u044C\u0442\u0438\u0447\u0435\u0439\u043D",
     "wallet.roadmap": "\u0441\u043A\u043E\u0440\u043E",
-    "wallet.chainsFootnote": "\u0414\u043E\u043F\u043E\u043B\u043D\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0435 \u0441\u0435\u0442\u0438 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u0442\u0441\u044F \u043A\u0430\u043A \u043C\u043E\u0434\u0443\u043B\u0438 \u2014 \u0432 \u044D\u0442\u043E\u0439 \u0441\u0431\u043E\u0440\u043A\u0435 \u043B\u0438\u0448\u043D\u0438\u0445 \u0441\u0435\u0442\u0435\u0439 \u043D\u0435\u0442.",
+    "wallet.chainsFootnote": "\u0414\u043E\u043F\u043E\u043B\u043D\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0435 \u0441\u0435\u0442\u0438 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u0442\u0441\u044F \u043A\u0430\u043A \u043C\u043E\u0434\u0443\u043B\u0438 - \u0432 \u044D\u0442\u043E\u0439 \u0441\u0431\u043E\u0440\u043A\u0435 \u043B\u0438\u0448\u043D\u0438\u0445 \u0441\u0435\u0442\u0435\u0439 \u043D\u0435\u0442.",
     "wallet.activity": "\u0410\u043A\u0442\u0438\u0432\u043D\u043E\u0441\u0442\u044C",
     "wallet.noActivity": "\u041F\u043E\u043A\u0430 \u043D\u0435\u0442 \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0441\u0442\u0438",
     "wallet.noActivityDesc": "\u0417\u0434\u0435\u0441\u044C \u043F\u043E\u044F\u0432\u044F\u0442\u0441\u044F \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043D\u044B\u0435 \u0438 \u043F\u043E\u043B\u0443\u0447\u0435\u043D\u043D\u044B\u0435 \u0442\u0440\u0430\u043D\u0437\u0430\u043A\u0446\u0438\u0438.",
@@ -442,7 +452,7 @@
     "assets.empty": "\u041F\u043E\u043A\u0430 \u043D\u0435\u0442 \u0430\u043A\u0442\u0438\u0432\u043E\u0432",
     "activity.backToWallet": "\u041D\u0430\u0437\u0430\u0434 \u043A \u043A\u043E\u0448\u0435\u043B\u044C\u043A\u0443",
     "accounts.title": "\u0410\u043A\u043A\u0430\u0443\u043D\u0442\u044B",
-    "accounts.lead": "\u041F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u0439\u0442\u0435\u0441\u044C \u043C\u0435\u0436\u0434\u0443 \u043A\u043E\u0448\u0435\u043B\u044C\u043A\u0430\u043C\u0438 \u2014 \u0432\u0441\u0435 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u044B \u043E\u0441\u0442\u0430\u044E\u0442\u0441\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435.",
+    "accounts.lead": "\u041F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u0439\u0442\u0435\u0441\u044C \u043C\u0435\u0436\u0434\u0443 \u043A\u043E\u0448\u0435\u043B\u044C\u043A\u0430\u043C\u0438 - \u0432\u0441\u0435 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u044B \u043E\u0441\u0442\u0430\u044E\u0442\u0441\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435.",
     "accounts.listAria": "\u0412\u0430\u0448\u0438 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u044B",
     "accounts.createNew": "\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u043D\u043E\u0432\u044B\u0439 \u043A\u043E\u0448\u0435\u043B\u0451\u043A",
     "accounts.importExisting": "\u0418\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0443\u044E\u0449\u0438\u0439",
@@ -474,10 +484,11 @@
     "asset.self": "\u0421\u0435\u0431\u0435",
     "send.heading": "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C",
     "send.feePreview": "\u041F\u0440\u0435\u0434\u0432\u0430\u0440\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0439 fee",
-    "send.feeFootnote": "\u041A\u043E\u0442\u0438\u0440\u043E\u0432\u043A\u0438 gas \u0438 \u0444\u0438\u0430\u0442 \u2014 \u0437\u0430\u0433\u043B\u0443\u0448\u043A\u0438, \u043F\u043E\u043A\u0430 RPC \u043D\u0435 \u043F\u0440\u0435\u0434\u043E\u0441\u0442\u0430\u0432\u0438\u0442 \u043E\u0446\u0435\u043D\u043A\u0438.",
+    "send.feeFootnote": "\u041A\u043E\u0442\u0438\u0440\u043E\u0432\u043A\u0438 gas \u0438 \u0444\u0438\u0430\u0442 - \u0437\u0430\u0433\u043B\u0443\u0448\u043A\u0438, \u043F\u043E\u043A\u0430 RPC \u043D\u0435 \u043F\u0440\u0435\u0434\u043E\u0441\u0442\u0430\u0432\u0438\u0442 \u043E\u0446\u0435\u043D\u043A\u0438.",
     "send.hint": "\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0438 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0430 gateway-\u0442\u0440\u0430\u043D\u0437\u0430\u043A\u0446\u0438\u0438 (\u0444\u043E\u0440\u043C\u0430\u0442 Platarium Core).",
     "send.recipient": "\u041F\u043E\u043B\u0443\u0447\u0430\u0442\u0435\u043B\u044C",
-    "send.amount": "\u0421\u0443\u043C\u043C\u0430",
+    "send.amount": "\u0421\u0443\u043C\u043C\u0430 (PLP)",
+    "send.amountHint": "\u0412\u0432\u043E\u0434\u0438\u0442\u0435 PLP. \u041F\u0435\u0440\u0435\u0434 \u043F\u043E\u0434\u043F\u0438\u0441\u044C\u044E \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u0432 \u03BCPLP (1 PLP = 1 000 000 \u03BCPLP). \u041F\u0440\u0438\u043C\u0435\u0440: 0.001 PLP \u2192 1000 \u03BCPLP \u0432 \u0441\u0435\u0442\u0438.",
     "send.fee": "Fee (\u03BCPLP)",
     "send.nonce": "Nonce",
     "send.asset": "\u0410\u043A\u0442\u0438\u0432",
@@ -498,6 +509,10 @@
     "send.statusFailed": "\u041E\u0448\u0438\u0431\u043A\u0430",
     "send.selectAccount": "\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0430\u043A\u043A\u0430\u0443\u043D\u0442.",
     "send.recipientRequired": "\u0422\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044F \u0430\u0434\u0440\u0435\u0441 \u043F\u043E\u043B\u0443\u0447\u0430\u0442\u0435\u043B\u044F.",
+    "send.invalidNonce": "\u041D\u0435\u0432\u0435\u0440\u043D\u044B\u0439 nonce. \u041E\u0431\u043D\u043E\u0432\u0438\u0442\u0435 \u0444\u043E\u0440\u043C\u0443 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438 \u0438 \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0441\u043D\u043E\u0432\u0430.",
+    "send.invalidFee": "\u041A\u043E\u043C\u0438\u0441\u0441\u0438\u044F \u0434\u043E\u043B\u0436\u043D\u0430 \u0431\u044B\u0442\u044C \u043D\u0435 \u043C\u0435\u043D\u0435\u0435 1 \u03BCPLP.",
+    "send.insufficientFee": "\u041D\u0435\u0434\u043E\u0441\u0442\u0430\u0442\u043E\u0447\u043D\u043E PLP \u0434\u043B\u044F \u043A\u043E\u043C\u0438\u0441\u0441\u0438\u0438 \u0441\u0435\u0442\u0438 (\u043D\u0443\u0436\u043D\u043E {required} \u03BCPLP, \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E {available} \u03BCPLP \u0441 \u0431\u0430\u043B\u0430\u043D\u0441\u0430).",
+    "send.feeAvailable": "\u041A\u043E\u043C\u0438\u0441\u0441\u0438\u044F \u0441\u0435\u0442\u0438 \u0441\u043F\u0438\u0441\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u0441 PLP-\u0431\u0430\u043B\u0430\u043D\u0441\u0430 (\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E {amount} \u03BCPLP).",
     "settings.backToList": "\u041D\u0430\u0437\u0430\u0434 \u043A \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u043C",
     "settings.screenTitle": "\u041A\u0430\u0442\u0435\u0433\u043E\u0440\u0438\u0438 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A",
     "settings.preferences": "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438",
@@ -509,10 +524,10 @@
     "settings.notEnabled": "\u043D\u0435 \u0432\u043A\u043B\u044E\u0447\u0435\u043D\u043E",
     "settings.planned": "\u0437\u0430\u043F\u043B\u0430\u043D\u0438\u0440\u043E\u0432\u0430\u043D\u043E",
     "settings.recoveryPhrase": "Recovery phrase",
-    "settings.seedWarning": "\u041D\u0438\u043A\u043E\u0433\u0434\u0430 \u043D\u0435 \u0434\u0435\u043B\u0438\u0442\u0435\u0441\u044C recovery phrase \u0438\u043B\u0438 alphanumeric code \u0441 \u0442\u0440\u0435\u0442\u044C\u0438\u043C\u0438 \u043B\u0438\u0446\u0430\u043C\u0438 \u2014 \u0432\u043A\u043B\u044E\u0447\u0430\u044F \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0443, \u0441\u0430\u0439\u0442\u044B \u0438 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F. \u041A\u0442\u043E \u0438\u043C\u0435\u0435\u0442 \u044D\u0442\u0438 \u0441\u0435\u043A\u0440\u0435\u0442\u044B \u2014 \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u0438\u0440\u0443\u0435\u0442 \u0432\u0430\u0448\u0438 \u0441\u0440\u0435\u0434\u0441\u0442\u0432\u0430.",
+    "settings.seedWarning": "\u041D\u0438\u043A\u043E\u0433\u0434\u0430 \u043D\u0435 \u0434\u0435\u043B\u0438\u0442\u0435\u0441\u044C recovery phrase \u0438\u043B\u0438 alphanumeric code \u0441 \u0442\u0440\u0435\u0442\u044C\u0438\u043C\u0438 \u043B\u0438\u0446\u0430\u043C\u0438 - \u0432\u043A\u043B\u044E\u0447\u0430\u044F \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0443, \u0441\u0430\u0439\u0442\u044B \u0438 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F. \u041A\u0442\u043E \u0438\u043C\u0435\u0435\u0442 \u044D\u0442\u0438 \u0441\u0435\u043A\u0440\u0435\u0442\u044B - \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u0438\u0440\u0443\u0435\u0442 \u0432\u0430\u0448\u0438 \u0441\u0440\u0435\u0434\u0441\u0442\u0432\u0430.",
     "settings.seedConfirmHint": "\u041F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u0435 PIN \u0438\u043B\u0438 \u043F\u0430\u0440\u043E\u043B\u044C \u0448\u0438\u0444\u0440\u043E\u0432\u0430\u043D\u0438\u044F, \u0447\u0442\u043E\u0431\u044B \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C recovery phrase \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0433\u043E \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430.",
     "settings.seedUnlockedHint": "\u041A\u043E\u0448\u0435\u043B\u0451\u043A \u0440\u0430\u0437\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0438\u0436\u0435, \u0447\u0442\u043E\u0431\u044B \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C recovery phrase \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0433\u043E \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430.",
-    "settings.seedRevealedWarning": "\u041D\u0435 \u0434\u0435\u043B\u0438\u0442\u0435\u0441\u044C \u044D\u0442\u043E\u0439 recovery phrase \u0441 \u0434\u0440\u0443\u0433\u0438\u043C\u0438. \u041A\u0442\u043E \u0437\u043D\u0430\u0435\u0442 \u044D\u0442\u0438 \u0441\u043B\u043E\u0432\u0430 \u2014 \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u0438\u0440\u0443\u0435\u0442 \u0432\u0430\u0448 \u043A\u043E\u0448\u0435\u043B\u0451\u043A.",
+    "settings.seedRevealedWarning": "\u041D\u0435 \u0434\u0435\u043B\u0438\u0442\u0435\u0441\u044C \u044D\u0442\u043E\u0439 recovery phrase \u0441 \u0434\u0440\u0443\u0433\u0438\u043C\u0438. \u041A\u0442\u043E \u0437\u043D\u0430\u0435\u0442 \u044D\u0442\u0438 \u0441\u043B\u043E\u0432\u0430 - \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u0438\u0440\u0443\u0435\u0442 \u0432\u0430\u0448 \u043A\u043E\u0448\u0435\u043B\u0451\u043A.",
     "settings.seedRevealLoading": "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430\u2026",
     "settings.authFailed": "\u041E\u0448\u0438\u0431\u043A\u0430 \u0430\u0443\u0442\u0435\u043D\u0442\u0438\u0444\u0438\u043A\u0430\u0446\u0438\u0438. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 PIN \u0438\u043B\u0438 \u043F\u0430\u0440\u043E\u043B\u044C.",
     "settings.pinOrPassword": "PIN \u0438\u043B\u0438 \u043F\u0430\u0440\u043E\u043B\u044C",
@@ -524,9 +539,9 @@
     "settings.hide": "\u0421\u043A\u0440\u044B\u0442\u044C",
     "settings.phraseCopied": "Recovery phrase \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u0430",
     "settings.alphaCopied": "Alphanumeric code \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D",
-    "settings.copyFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u2014 \u0432\u044B\u0434\u0435\u043B\u0438\u0442\u0435 \u0438 \u0441\u043A\u043E\u043F\u0438\u0440\u0443\u0439\u0442\u0435 \u0432\u0440\u0443\u0447\u043D\u0443\u044E",
+    "settings.copyFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C - \u0432\u044B\u0434\u0435\u043B\u0438\u0442\u0435 \u0438 \u0441\u043A\u043E\u043F\u0438\u0440\u0443\u0439\u0442\u0435 \u0432\u0440\u0443\u0447\u043D\u0443\u044E",
     "settings.enterPassword": "\u0412\u0432\u0435\u0434\u0438\u0442\u0435 PIN \u0438\u043B\u0438 \u043F\u0430\u0440\u043E\u043B\u044C.",
-    "settings.walletLocked": "\u041A\u043E\u0448\u0435\u043B\u0451\u043A \u0437\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D \u2014 \u0440\u0430\u0437\u0431\u043B\u043E\u043A\u0438\u0440\u0443\u0439\u0442\u0435 PIN \u0438 \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0441\u043D\u043E\u0432\u0430.",
+    "settings.walletLocked": "\u041A\u043E\u0448\u0435\u043B\u0451\u043A \u0437\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D - \u0440\u0430\u0437\u0431\u043B\u043E\u043A\u0438\u0440\u0443\u0439\u0442\u0435 PIN \u0438 \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0441\u043D\u043E\u0432\u0430.",
     "settings.selectAccount": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0430\u043A\u043A\u0430\u0443\u043D\u0442 \u043D\u0430 \u0432\u043A\u043B\u0430\u0434\u043A\u0435 \u041A\u043E\u0448\u0435\u043B\u0451\u043A.",
     "settings.language": "\u042F\u0437\u044B\u043A",
     "settings.languageLabel": "\u042F\u0437\u044B\u043A \u0438\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441\u0430",
@@ -543,7 +558,7 @@
     "settings.seedIndex": "Seed index",
     "settings.createWallet": "\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u043A\u043E\u0448\u0435\u043B\u0451\u043A",
     "settings.recoveryBackup": "Recovery phrase \u0438 backup",
-    "settings.createBackupHint": "\u0421\u043E\u0437\u0434\u0430\u0439\u0442\u0435 \u043D\u043E\u0432\u044B\u0439 \u043A\u043E\u0448\u0435\u043B\u0451\u043A \u0432\u044B\u0448\u0435, \u0447\u0442\u043E\u0431\u044B \u0443\u0432\u0438\u0434\u0435\u0442\u044C recovery phrase (\u043E\u0434\u0438\u043D \u0440\u0430\u0437). \u0414\u043B\u044F \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0443\u044E\u0449\u0438\u0445 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u043E\u0432 \u2014 \u0411\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u044C \u2192 \u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C recovery phrase.",
+    "settings.createBackupHint": "\u0421\u043E\u0437\u0434\u0430\u0439\u0442\u0435 \u043D\u043E\u0432\u044B\u0439 \u043A\u043E\u0448\u0435\u043B\u0451\u043A \u0432\u044B\u0448\u0435, \u0447\u0442\u043E\u0431\u044B \u0443\u0432\u0438\u0434\u0435\u0442\u044C recovery phrase (\u043E\u0434\u0438\u043D \u0440\u0430\u0437). \u0414\u043B\u044F \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0443\u044E\u0449\u0438\u0445 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u043E\u0432 - \u0411\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u044C \u2192 \u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C recovery phrase.",
     "settings.createBackupOnce": "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0435 recovery phrase \u0441\u0435\u0439\u0447\u0430\u0441. \u041E\u043D\u0430 \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u043E\u0434\u0438\u043D \u0440\u0430\u0437 \u043F\u043E\u0441\u043B\u0435 \u0441\u043E\u0437\u0434\u0430\u043D\u0438\u044F \u043A\u043E\u0448\u0435\u043B\u044C\u043A\u0430 \u0432 \u044D\u0442\u043E\u0439 \u0441\u0435\u0441\u0441\u0438\u0438.",
     "settings.createBackupAddress": "\u0410\u0434\u0440\u0435\u0441",
     "settings.importWallet": "\u0418\u043C\u043F\u043E\u0440\u0442 \u043A\u043E\u0448\u0435\u043B\u044C\u043A\u0430",
@@ -587,7 +602,7 @@
     "nav.preferencesShort": "Opts",
     "nav.primary": "Start",
     "setup.title": "Wallet einrichten",
-    "setup.subtitle": "Das Onboarding \xF6ffnet sich in einem Browser-Tab \u2014 wie bei Trust Wallet \u2014 damit genug Platz f\xFCr recovery phrase und PIN ist.",
+    "setup.subtitle": "Das Onboarding \xF6ffnet sich in einem Browser-Tab - wie bei Trust Wallet - damit genug Platz f\xFCr recovery phrase und PIN ist.",
     "setup.openOnboarding": "Onboarding \xF6ffnen",
     "unlock.title": "Platarium Multi Pass",
     "unlock.usePassword": "Vollst\xE4ndiges Verschl\xFCsselungspasswort verwenden",
@@ -608,7 +623,7 @@
     "wallet.nativeMeta": "Nativ \xB7 dieses Netzwerk",
     "wallet.multichain": "Multichain",
     "wallet.roadmap": "demn\xE4chst",
-    "wallet.chainsFootnote": "Weitere Netzwerke werden als Module angebunden \u2014 in diesem Build keine zus\xE4tzlichen Chains.",
+    "wallet.chainsFootnote": "Weitere Netzwerke werden als Module angebunden - in diesem Build keine zus\xE4tzlichen Chains.",
     "wallet.activity": "Aktivit\xE4t",
     "wallet.noActivity": "Noch keine Aktivit\xE4t",
     "wallet.noActivityDesc": "Gesendete und empfangene Transaktionen erscheinen hier.",
@@ -634,7 +649,7 @@
     "assets.empty": "Noch keine Assets",
     "activity.backToWallet": "Zur\xFCck zum Wallet",
     "accounts.title": "Konten",
-    "accounts.lead": "Zwischen Wallets wechseln \u2014 alle Konten bleiben auf diesem Ger\xE4t.",
+    "accounts.lead": "Zwischen Wallets wechseln - alle Konten bleiben auf diesem Ger\xE4t.",
     "accounts.listAria": "Ihre Konten",
     "accounts.createNew": "Neues Wallet erstellen",
     "accounts.importExisting": "Bestehendes importieren",
@@ -669,7 +684,8 @@
     "send.feeFootnote": "Gas-Kurse und Fiat-Umrechnung sind Platzhalter, bis RPC Sch\xE4tzungen bereitstellt.",
     "send.hint": "Gateway-Transaktion signieren und senden (Platarium Core-Format).",
     "send.recipient": "Empf\xE4nger",
-    "send.amount": "Betrag",
+    "send.amount": "Betrag (PLP)",
+    "send.amountHint": "PLP eingeben. Vor dem Signieren automatisch in \u03BCPLP (1 PLP = 1.000.000 \u03BCPLP). Beispiel: 0,001 PLP \u2192 1000 \u03BCPLP on-chain.",
     "send.fee": "Fee (\u03BCPLP)",
     "send.nonce": "Nonce",
     "send.asset": "Asset",
@@ -690,6 +706,10 @@
     "send.statusFailed": "Fehlgeschlagen",
     "send.selectAccount": "Zuerst ein Konto ausw\xE4hlen.",
     "send.recipientRequired": "Empf\xE4ngeradresse ist erforderlich.",
+    "send.invalidNonce": "Ung\xFCltiger Nonce. Formular aktualisieren und erneut versuchen.",
+    "send.invalidFee": "Die Geb\xFChr muss mindestens 1 \u03BCPLP betragen.",
+    "send.insufficientFee": "Nicht genug PLP f\xFCr die Netzwerkgeb\xFChr (ben\xF6tigt {required} \u03BCPLP, {available} \u03BCPLP vom Guthaben verf\xFCgbar).",
+    "send.feeAvailable": "Die Netzwerkgeb\xFChr wird vom PLP-Guthaben abgezogen ({amount} \u03BCPLP verf\xFCgbar).",
     "settings.backToList": "Zur\xFCck zu Einstellungen",
     "settings.screenTitle": "Einstellungskategorien",
     "settings.preferences": "Einstellungen",
@@ -701,7 +721,7 @@
     "settings.notEnabled": "nicht aktiviert",
     "settings.planned": "geplant",
     "settings.recoveryPhrase": "Recovery phrase",
-    "settings.seedWarning": "Teilen Sie Ihre recovery phrase oder alphanumeric code niemals mit Dritten \u2014 einschlie\xDFlich Support, Websites oder Apps. Wer diese Geheimnisse hat, kontrolliert Ihre Mittel.",
+    "settings.seedWarning": "Teilen Sie Ihre recovery phrase oder alphanumeric code niemals mit Dritten - einschlie\xDFlich Support, Websites oder Apps. Wer diese Geheimnisse hat, kontrolliert Ihre Mittel.",
     "settings.seedConfirmHint": "Best\xE4tigen Sie PIN oder Verschl\xFCsselungspasswort, um die recovery phrase des aktiven Kontos anzuzeigen.",
     "settings.seedUnlockedHint": "Wallet ist entsperrt. Tippen Sie unten, um die recovery phrase des aktiven Kontos anzuzeigen.",
     "settings.seedRevealedWarning": "Teilen Sie diese recovery phrase mit niemandem. Wer diese W\xF6rter hat, kontrolliert Ihr Wallet.",
@@ -716,9 +736,9 @@
     "settings.hide": "Ausblenden",
     "settings.phraseCopied": "Recovery phrase kopiert",
     "settings.alphaCopied": "Alphanumeric code kopiert",
-    "settings.copyFailed": "Kopieren fehlgeschlagen \u2014 manuell markieren und kopieren",
+    "settings.copyFailed": "Kopieren fehlgeschlagen - manuell markieren und kopieren",
     "settings.enterPassword": "Geben Sie PIN oder Passwort ein.",
-    "settings.walletLocked": "Wallet gesperrt \u2014 mit PIN entsperren und erneut versuchen.",
+    "settings.walletLocked": "Wallet gesperrt - mit PIN entsperren und erneut versuchen.",
     "settings.selectAccount": "W\xE4hlen Sie ein Konto auf der Wallet-Registerkarte.",
     "settings.language": "Sprache",
     "settings.languageLabel": "Oberfl\xE4chensprache",
@@ -779,7 +799,7 @@
     "nav.preferencesShort": "Opcje",
     "nav.primary": "Start",
     "setup.title": "Skonfiguruj portfel",
-    "setup.subtitle": "Onboarding otwiera si\u0119 w osobnej karcie przegl\u0105darki \u2014 jak w Trust Wallet \u2014 aby by\u0142o wystarczaj\u0105co miejsca na recovery phrase i PIN.",
+    "setup.subtitle": "Onboarding otwiera si\u0119 w osobnej karcie przegl\u0105darki - jak w Trust Wallet - aby by\u0142o wystarczaj\u0105co miejsca na recovery phrase i PIN.",
     "setup.openOnboarding": "Otw\xF3rz onboarding",
     "unlock.title": "Platarium Multi Pass",
     "unlock.usePassword": "U\u017Cyj pe\u0142nego has\u0142a szyfrowania",
@@ -800,7 +820,7 @@
     "wallet.nativeMeta": "Natywny \xB7 ta sie\u0107",
     "wallet.multichain": "Multichain",
     "wallet.roadmap": "wkr\xF3tce",
-    "wallet.chainsFootnote": "Dodatkowe sieci zostan\u0105 pod\u0142\u0105czone jako modu\u0142y \u2014 w tej wersji bez dodatkowych chain\xF3w.",
+    "wallet.chainsFootnote": "Dodatkowe sieci zostan\u0105 pod\u0142\u0105czone jako modu\u0142y - w tej wersji bez dodatkowych chain\xF3w.",
     "wallet.activity": "Aktywno\u015B\u0107",
     "wallet.noActivity": "Brak aktywno\u015Bci",
     "wallet.noActivityDesc": "Wys\u0142ane i odebrane transakcje pojawi\u0105 si\u0119 tutaj.",
@@ -826,7 +846,7 @@
     "assets.empty": "Brak aktyw\xF3w",
     "activity.backToWallet": "Wr\xF3\u0107 do portfela",
     "accounts.title": "Konta",
-    "accounts.lead": "Prze\u0142\u0105czaj portfele \u2014 wszystkie konta pozostaj\u0105 na tym urz\u0105dzeniu.",
+    "accounts.lead": "Prze\u0142\u0105czaj portfele - wszystkie konta pozostaj\u0105 na tym urz\u0105dzeniu.",
     "accounts.listAria": "Twoje konta",
     "accounts.createNew": "Utw\xF3rz nowy portfel",
     "accounts.importExisting": "Importuj istniej\u0105cy",
@@ -861,7 +881,8 @@
     "send.feeFootnote": "Kursy gas i przeliczenie fiat to placeholdery, dop\xF3ki RPC nie udost\u0119pni szacunk\xF3w.",
     "send.hint": "Podpisz i wy\u015Blij transakcj\u0119 gateway (format Platarium Core).",
     "send.recipient": "Odbiorca",
-    "send.amount": "Kwota",
+    "send.amount": "Kwota (PLP)",
+    "send.amountHint": "Wpisz PLP. Przed podpisem automatycznie do \u03BCPLP (1 PLP = 1 000 000 \u03BCPLP). Przyk\u0142ad: 0.001 PLP \u2192 1000 \u03BCPLP w sieci.",
     "send.fee": "Fee (\u03BCPLP)",
     "send.nonce": "Nonce",
     "send.asset": "Aktywo",
@@ -882,6 +903,10 @@
     "send.statusFailed": "Niepowodzenie",
     "send.selectAccount": "Najpierw wybierz konto.",
     "send.recipientRequired": "Wymagany jest adres odbiorcy.",
+    "send.invalidNonce": "Nieprawid\u0142owy nonce. Od\u015Bwie\u017C formularz wysy\u0142ki i spr\xF3buj ponownie.",
+    "send.invalidFee": "Op\u0142ata musi wynosi\u0107 co najmniej 1 \u03BCPLP.",
+    "send.insufficientFee": "Za ma\u0142o PLP na op\u0142at\u0119 sieciow\u0105 (wymagane {required} \u03BCPLP, dost\u0119pne {available} \u03BCPLP z salda).",
+    "send.feeAvailable": "Op\u0142ata sieciowa jest pobierana z salda PLP (dost\u0119pne {amount} \u03BCPLP).",
     "settings.backToList": "Wr\xF3\u0107 do ustawie\u0144",
     "settings.screenTitle": "Kategorie ustawie\u0144",
     "settings.preferences": "Ustawienia",
@@ -893,10 +918,10 @@
     "settings.notEnabled": "nie w\u0142\u0105czone",
     "settings.planned": "planowane",
     "settings.recoveryPhrase": "Recovery phrase",
-    "settings.seedWarning": "Nigdy nie udost\u0119pniaj recovery phrase ani alphanumeric code osobom trzecim \u2014 w tym wsparciu, stronom i aplikacjom. Kto ma te sekrety \u2014 kontroluje Twoje \u015Brodki.",
+    "settings.seedWarning": "Nigdy nie udost\u0119pniaj recovery phrase ani alphanumeric code osobom trzecim - w tym wsparciu, stronom i aplikacjom. Kto ma te sekrety - kontroluje Twoje \u015Brodki.",
     "settings.seedConfirmHint": "Potwierd\u017A PIN lub has\u0142o szyfrowania, aby wy\u015Bwietli\u0107 recovery phrase aktywnego konta.",
     "settings.seedUnlockedHint": "Portfel jest odblokowany. Naci\u015Bnij poni\u017Cej, aby wy\u015Bwietli\u0107 recovery phrase aktywnego konta.",
-    "settings.seedRevealedWarning": "Nie udost\u0119pniaj tej recovery phrase nikomu. Kto ma te s\u0142owa \u2014 kontroluje tw\xF3j portfel.",
+    "settings.seedRevealedWarning": "Nie udost\u0119pniaj tej recovery phrase nikomu. Kto ma te s\u0142owa - kontroluje tw\xF3j portfel.",
     "settings.seedRevealLoading": "Weryfikacja\u2026",
     "settings.authFailed": "Uwierzytelnianie nie powiod\u0142o si\u0119. Sprawd\u017A PIN lub has\u0142o.",
     "settings.pinOrPassword": "PIN lub has\u0142o",
@@ -908,9 +933,9 @@
     "settings.hide": "Ukryj",
     "settings.phraseCopied": "Recovery phrase skopiowana",
     "settings.alphaCopied": "Alphanumeric code skopiowany",
-    "settings.copyFailed": "Nie uda\u0142o si\u0119 skopiowa\u0107 \u2014 zaznacz i skopiuj r\u0119cznie",
+    "settings.copyFailed": "Nie uda\u0142o si\u0119 skopiowa\u0107 - zaznacz i skopiuj r\u0119cznie",
     "settings.enterPassword": "Wprowad\u017A PIN lub has\u0142o.",
-    "settings.walletLocked": "Portfel zablokowany \u2014 odblokuj PIN-em i spr\xF3buj ponownie.",
+    "settings.walletLocked": "Portfel zablokowany - odblokuj PIN-em i spr\xF3buj ponownie.",
     "settings.selectAccount": "Wybierz konto na karcie Portfel.",
     "settings.language": "J\u0119zyk",
     "settings.languageLabel": "J\u0119zyk interfejsu",
@@ -1019,6 +1044,37 @@
     });
     const titleEl = root.querySelector("title[data-i18n]");
     if (titleEl) titleEl.textContent = t(titleEl.dataset.i18n);
+  }
+
+  // src/lib/units.js
+  var MICRO_PLP_PER_PLP = 1e6;
+  function parseNumeric(value) {
+    if (typeof value === "number") return value;
+    if (typeof value === "bigint") return Number(value);
+    const n = parseFloat(String(value ?? "").replace(/,/g, "").trim());
+    return Number.isFinite(n) ? n : NaN;
+  }
+  function uplpToPlp(uplp) {
+    const n = parseNumeric(uplp);
+    if (!Number.isFinite(n)) return NaN;
+    return n / MICRO_PLP_PER_PLP;
+  }
+  function formatUplpAsPlp(uplp, maxFractionDigits = 8) {
+    const plp = uplpToPlp(uplp);
+    if (!Number.isFinite(plp)) return String(uplp ?? "0");
+    if (plp === 0) return "0";
+    const abs = Math.abs(plp);
+    let digits = maxFractionDigits;
+    if (abs >= 1) digits = Math.min(maxFractionDigits, 6);
+    if (abs >= 1e3) digits = Math.min(digits, 4);
+    let s = plp.toLocaleString(void 0, {
+      maximumFractionDigits: digits,
+      minimumFractionDigits: 0
+    });
+    if (s.includes(".")) {
+      s = s.replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
+    }
+    return s;
   }
 
   // src/mnemonic-input.js
@@ -2792,7 +2848,7 @@
     return `${h.slice(0, 8)}\u2026${h.slice(-6)}`;
   }
   function formatTxAge(timestamp, t3) {
-    if (!timestamp) return "\u2014";
+    if (!timestamp) return "-";
     const ts = timestamp > 1e12 ? timestamp : timestamp * 1e3;
     const diff = Math.max(0, Date.now() - ts);
     const sec = Math.floor(diff / 1e3);
@@ -2806,7 +2862,7 @@
     return new Date(ts).toLocaleDateString();
   }
   function formatTxDateTime(timestamp, locale) {
-    if (!timestamp) return "\u2014";
+    if (!timestamp) return "-";
     const ts = timestamp > 1e12 ? timestamp : timestamp * 1e3;
     return new Date(ts).toLocaleString(locale || void 0, {
       year: "numeric",
@@ -3179,10 +3235,7 @@
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
   function formatAssetBalance(value) {
-    const n = typeof value === "number" ? value : parseFloat(String(value).replace(/,/g, ""));
-    if (!Number.isFinite(n)) return "0";
-    if (Math.abs(n) >= 1e12) return n.toExponential(6);
-    return n.toLocaleString(void 0, { maximumFractionDigits: 8 });
+    return formatUplpAsPlp(value, 8);
   }
   function renderAssetsList(listEl, assets, t3) {
     if (!listEl) return;
@@ -3236,13 +3289,13 @@
       const sign = dir === "in" ? "+" : dir === "out" ? "\u2212" : "";
       const dirLabel = dir === "in" ? t3("asset.received") : dir === "out" ? t3("asset.sent") : t3("asset.self");
       const dirClass = dir === "in" ? "activity-tx-dir--in" : dir === "out" ? "activity-tx-dir--out" : "activity-tx-dir--self";
-      const amount = tx.value ?? "0";
+      const amount = formatUplpAsPlp(tx.value ?? "0", 8);
       const row = document.createElement("div");
       row.className = "activity-tx-row";
       row.innerHTML = `
       <div class="activity-tx-main">
         <span class="activity-tx-dir ${dirClass}">${escapeHtml(dirLabel)}</span>
-        <span class="activity-tx-amount mono">${sign}${escapeHtml(String(amount))} ${escapeHtml(unit)}</span>
+        <span class="activity-tx-amount mono">${sign}${escapeHtml(amount)} ${escapeHtml(unit)}</span>
       </div>
       <time class="activity-tx-time" datetime="${tsMs2(tx) ? new Date(tsMs2(tx)).toISOString() : ""}">${escapeHtml(formatTxDateTime(tx.timestamp, locale))}</time>
     `;
@@ -3591,6 +3644,46 @@
     const transactions = Array.isArray(txArr) ? txArr : [];
     return { address, balance, transactions };
   }
+  async function fetchAccountQuery(address) {
+    const balRes = await api2({
+      method: "rpc",
+      params: { path: `/pg-bal/${encodeURIComponent(address)}` }
+    }).catch(() => null);
+    let nonce = 0;
+    let feeSpendable = 0;
+    if (balRes && typeof balRes === "object" && balRes !== null) {
+      const n = Number(balRes.nonce);
+      if (Number.isFinite(n) && n >= 0) nonce = n;
+      const feeField = Number(balRes.fee_spendable_uplp);
+      if (Number.isFinite(feeField) && feeField >= 0) {
+        feeSpendable = feeField;
+      } else {
+        const plp = Number(balRes.balance);
+        const uplp = Number(balRes.uplp_balance);
+        const b = Number.isFinite(plp) && plp >= 0 ? plp : 0;
+        const u = Number.isFinite(uplp) && uplp >= 0 ? uplp : 0;
+        feeSpendable = b + u;
+      }
+    }
+    return { nonce, feeSpendable };
+  }
+  async function syncSendAccountState(address) {
+    const nonceEl = $2("tx-nonce");
+    const feeEl = $2("send-fee-available");
+    if (!address) return { nonce: 0, feeSpendable: 0 };
+    try {
+      const { nonce, feeSpendable } = await fetchAccountQuery(address);
+      if (nonceEl) nonceEl.value = String(nonce);
+      if (feeEl) {
+        feeEl.textContent = t("send.feeAvailable", { amount: String(feeSpendable) });
+      }
+      return { nonce, feeSpendable };
+    } catch {
+      if (nonceEl) nonceEl.value = "0";
+      if (feeEl) feeEl.textContent = t("send.feeAvailable", { amount: "0" });
+      return { nonce: 0, feeSpendable: 0 };
+    }
+  }
   var SELECT_KEY = "selectedWalletId";
   var ONBOARDING_OPENED_KEY = "platarium_onboarding_tab_opened_v1";
   var CREATE_BACKUP_SESSION_KEY = "platarium_popup_create_backup_v1";
@@ -3634,14 +3727,17 @@
     if (!panel) return;
     const set = (id, text) => {
       const el = $2(id);
-      if (el) el.textContent = text ?? "\u2014";
+      if (el) el.textContent = text ?? "-";
     };
     set("send-tx-from", signed.from);
     set("send-tx-to", signed.to);
-    set("send-tx-amount", String(signed.amount ?? "\u2014"));
+    set(
+      "send-tx-amount",
+      signed.amount != null ? `${formatUplpAsPlp(signed.amount, 8)} PLP (${signed.amount} \u03BCPLP)` : "-"
+    );
     set("send-tx-asset", signed.asset);
-    set("send-tx-fee", String(signed.fee_uplp ?? "\u2014"));
-    set("send-tx-nonce", String(signed.nonce ?? "\u2014"));
+    set("send-tx-fee", signed.fee_uplp != null ? `${signed.fee_uplp} \u03BCPLP` : "-");
+    set("send-tx-nonce", String(signed.nonce ?? "-"));
     set("send-tx-hash", signed.hash);
     set("send-tx-status", formatTxStatus(response));
     const memo = extractMemoFromWrites(signed.writes);
@@ -4227,14 +4323,8 @@
     await refreshHomePage2();
   }
   function formatBalanceDisplay(raw) {
-    const normalized = parseBalanceValue(raw);
-    const s = String(normalized);
-    const n = parseFloat(s.replace(/,/g, ""));
-    if (Number.isFinite(n)) {
-      const rounded = Math.abs(n) >= 1e12 ? n.toExponential(6) : n.toLocaleString(void 0, { maximumFractionDigits: 12 });
-      return rounded;
-    }
-    return ZERO_BALANCE2;
+    const plp = formatUplpAsPlp(parseBalanceValue(raw), 8);
+    return plp === "0" || plp ? plp : ZERO_BALANCE2;
   }
   function showSetupRequired() {
     showPanel("panel-setup-required");
@@ -4304,7 +4394,7 @@
     if (avatar) avatar.textContent = initialsFromName(wallet?.name);
     if (nameEl) nameEl.textContent = wallet?.name || t("wallet.noAccountSelected");
     if (addrShort) {
-      addrShort.textContent = wallet?.address ? shortAddress(wallet.address) : "\u2014";
+      addrShort.textContent = wallet?.address ? shortAddress(wallet.address) : "-";
     }
   }
   function renderHomePage(data, walletName) {
@@ -4840,6 +4930,10 @@
       const display = $2("send-asset-display");
       if (display) display.textContent = asset;
       updateMemoFieldVisibility();
+      const wid2 = $2("wallet-select").value;
+      const wallets2 = await api2({ method: "listWallets" });
+      const w2 = wallets2.find((x) => x.id === wid2);
+      if (w2) await syncSendAccountState(w2.address);
     }
     const targetView = openSend ? "send" : "asset";
     if (openReceive && homePageData?.address) {
@@ -4888,7 +4982,7 @@
     switchView("wallet", { trigger: trigger ?? document.querySelector('.nav-item[data-tab="wallet"]') });
     void refreshHomePage2();
   }
-  function openSendFlow(trigger = null) {
+  async function openSendFlow(trigger = null) {
     if (!selectedAsset) return;
     if (receivePanelOpen) resetReceivePanelState();
     const txAsset = $2("tx-asset");
@@ -4896,6 +4990,10 @@
     const display = $2("send-asset-display");
     if (display) display.textContent = selectedAsset;
     updateMemoFieldVisibility();
+    const wid = $2("wallet-select").value;
+    const wallets = await api2({ method: "listWallets" });
+    const w = wallets.find((x) => x.id === wid);
+    if (w) await syncSendAccountState(w.address);
     switchView("send", { trigger: trigger ?? $2("btn-asset-send") });
   }
   function closeSendFlow(trigger = null) {
@@ -5032,6 +5130,12 @@
     await refreshHomePage2();
     if (currentView === "asset" && selectedAsset) {
       await openAssetPage(selectedAsset);
+    }
+    if (currentView === "send") {
+      const wid = $2("wallet-select").value;
+      const wallets = await api2({ method: "listWallets" });
+      const w = wallets.find((x) => x.id === wid);
+      if (w) await syncSendAccountState(w.address);
     }
   };
   $2("btn-home-account")?.addEventListener("click", (e) => {
@@ -5242,6 +5346,24 @@
     const memoInput = $2("tx-memo")?.value?.trim() || "";
     const writes = assetSupportsMemoTag(asset) ? memoToWrites(memoInput) : [];
     try {
+      const { feeSpendable } = await syncSendAccountState(w.address);
+      const nonce = Number($2("tx-nonce").value);
+      if (!Number.isFinite(nonce) || nonce < 0) {
+        $2("send-err").textContent = t("send.invalidNonce");
+        return;
+      }
+      const feeUplp = Number($2("tx-fee").value.trim());
+      if (!Number.isFinite(feeUplp) || feeUplp < 1) {
+        $2("send-err").textContent = t("send.invalidFee");
+        return;
+      }
+      if (feeUplp > feeSpendable) {
+        $2("send-err").textContent = t("send.insufficientFee", {
+          required: String(feeUplp),
+          available: String(feeSpendable)
+        });
+        return;
+      }
       const signed = await api2({
         method: "signGatewayTx",
         params: {
@@ -5251,8 +5373,9 @@
             to,
             asset,
             amount: $2("tx-amount").value.trim(),
+            amountIsPlp: !asset || asset === "PLP" || !String(asset).startsWith("Token:"),
             fee_uplp: $2("tx-fee").value.trim(),
-            nonce: Number($2("tx-nonce").value),
+            nonce,
             reads: [],
             writes
           }

@@ -7,6 +7,7 @@ import {
   formatTxAge,
   formatTxDateTime,
 } from './asset-page.js';
+import { formatUplpAsPlp } from '../lib/units.js';
 
 function tsMs(tx) {
   const t = tx?.timestamp ?? 0;
@@ -180,11 +181,9 @@ function escapeHtml(s) {
     .replace(/"/g, '&quot;');
 }
 
+/** Ledger returns μPLP; show PLP to users. */
 export function formatAssetBalance(value) {
-  const n = typeof value === 'number' ? value : parseFloat(String(value).replace(/,/g, ''));
-  if (!Number.isFinite(n)) return '0';
-  if (Math.abs(n) >= 1e12) return n.toExponential(6);
-  return n.toLocaleString(undefined, { maximumFractionDigits: 8 });
+  return formatUplpAsPlp(value, 8);
 }
 
 export function renderAssetsList(listEl, assets, t) {
@@ -246,14 +245,14 @@ export function renderActivityList(listEl, address, txs, t, locale) {
       dir === 'in' ? t('asset.received') : dir === 'out' ? t('asset.sent') : t('asset.self');
     const dirClass =
       dir === 'in' ? 'activity-tx-dir--in' : dir === 'out' ? 'activity-tx-dir--out' : 'activity-tx-dir--self';
-    const amount = tx.value ?? '0';
+    const amount = formatUplpAsPlp(tx.value ?? '0', 8);
 
     const row = document.createElement('div');
     row.className = 'activity-tx-row';
     row.innerHTML = `
       <div class="activity-tx-main">
         <span class="activity-tx-dir ${dirClass}">${escapeHtml(dirLabel)}</span>
-        <span class="activity-tx-amount mono">${sign}${escapeHtml(String(amount))} ${escapeHtml(unit)}</span>
+        <span class="activity-tx-amount mono">${sign}${escapeHtml(amount)} ${escapeHtml(unit)}</span>
       </div>
       <time class="activity-tx-time" datetime="${tsMs(tx) ? new Date(tsMs(tx)).toISOString() : ''}">${escapeHtml(formatTxDateTime(tx.timestamp, locale))}</time>
     `;

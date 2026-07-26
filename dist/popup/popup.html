@@ -27,7 +27,7 @@
           />
           <h1 class="pin-gate-title" data-i18n="setup.title">Set up your wallet</h1>
           <p class="pin-gate-subtitle" data-i18n="setup.subtitle">
-            Onboarding opens in a full browser tab — like Trust Wallet — so you have enough space for your
+            Onboarding opens in a full browser tab - like Trust Wallet - so you have enough space for your
             recovery phrase and PIN.
           </p>
           <button type="button" id="btn-open-onboarding" class="btn btn-primary btn-block" data-i18n="setup.openOnboarding">
@@ -37,7 +37,7 @@
         </div>
       </section>
 
-      <!-- Unlock (PIN gate — same pattern as Platarium Messenger) -->
+      <!-- Unlock (PIN gate - same pattern as Platarium Messenger) -->
       <section id="panel-unlock" class="panel-unlock panel-unlock--gate hidden">
         <div class="pin-gate-inner">
           <div class="card-solid pin-gate-card">
@@ -111,7 +111,7 @@
                       <rect x="3" y="6" width="18" height="14" rx="2" />
                       <path d="M7 6V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1" />
                     </svg>
-                    <span id="home-addr-short" class="mono">—</span>
+                    <span id="home-addr-short" class="mono">-</span>
                   </button>
                 </div>
               </div>
@@ -380,23 +380,25 @@
               </div>
               <div class="send-fee-row">
                 <span class="send-fee-label" data-i18n="send.feePreview">Fee preview</span>
-                <span class="send-fee-value mono">—</span>
+                <span class="send-fee-value mono">-</span>
               </div>
             </div>
 
             <div class="home-balance-card send-form-card">
               <label class="send-field-label" for="tx-to" data-i18n="send.recipient">Recipient</label>
               <input type="text" id="tx-to" class="send-field-input mono" placeholder="Px…" />
-              <label class="send-field-label" for="tx-amount" data-i18n="send.amount">Amount</label>
-              <input type="text" id="tx-amount" class="send-field-input" value="100" />
+              <label class="send-field-label" for="tx-amount" data-i18n="send.amount">Amount (PLP)</label>
+              <input type="text" id="tx-amount" class="send-field-input" value="0.001" />
+              <p class="send-field-footnote" data-i18n="send.amountHint">Enter PLP. Converted to μPLP automatically before signing (1 PLP = 1,000,000 μPLP).</p>
               <div class="send-two-col">
                 <div>
                   <label class="send-field-label" for="tx-fee" data-i18n="send.fee">Fee (μPLP)</label>
                   <input type="text" id="tx-fee" class="send-field-input" value="1" />
+                  <p id="send-fee-available" class="send-field-note"></p>
                 </div>
                 <div>
                   <label class="send-field-label" for="tx-nonce" data-i18n="send.nonce">Nonce</label>
-                  <input type="number" id="tx-nonce" class="send-field-input" value="1" min="0" />
+                  <input type="number" id="tx-nonce" class="send-field-input" value="0" min="0" readonly />
                 </div>
               </div>
               <input type="hidden" id="tx-asset" value="PLP" />
@@ -619,7 +621,7 @@
               <div class="card-solid seed-reveal-card">
                 <h3 class="seed-reveal-title" data-i18n="settings.recoveryPhrase">Recovery phrase</h3>
                 <p class="seed-reveal-warning" data-i18n="settings.seedWarning">
-                  Never share your recovery phrase or alphanumeric code with anyone — including support staff,
+                  Never share your recovery phrase or alphanumeric code with anyone - including support staff,
                   websites, or apps. Anyone with these secrets can steal your funds.
                 </p>
                 <div id="seed-reveal-gate">
@@ -864,7 +866,7 @@
         </nav>
       </section>
 
-      <!-- Account picker (custom sheet — multi-account) -->
+      <!-- Account picker (custom sheet - multi-account) -->
       <div
         id="account-picker-overlay"
         class="account-picker-overlay hidden"

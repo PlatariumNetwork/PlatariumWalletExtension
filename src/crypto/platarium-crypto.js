@@ -1,5 +1,5 @@
 /**
- * Platarium cryptographic primitives — aligned with PlatariumCore (Rust).
+ * Platarium cryptographic primitives - aligned with PlatariumCore (Rust).
  */
 import { HDKey } from '@scure/bip32';
 import {
@@ -224,21 +224,40 @@ export function normalizeAsset(asset) {
   return `Token:${s}`;
 }
 
+export { MICRO_PLP_PER_PLP, plpToUplp, uplpToPlp, formatUplpAsPlp } from '../lib/units.js';
+import { plpToUplp } from '../lib/units.js';
+
+/**
+ * Protocol amount is always integer μPLP.
+ * - integers → μPLP (Rupor / bridge)
+ * - amountIsPlp / non-integer → PLP decimals → μPLP (wallet UI)
+ */
+export function amountToUplp(amount, { amountIsPlp = false } = {}) {
+  const n = typeof amount === 'bigint' ? Number(amount) : Number(amount);
+  if (!Number.isFinite(n) || n <= 0) {
+    throw new Error('amount must be a positive number');
+  }
+  if (amountIsPlp || !Number.isInteger(n)) {
+    return plpToUplp(n);
+  }
+  return n;
+}
+
 export function signGatewayTransaction(
-  { from, to, asset = 'PLP', amount, fee_uplp, nonce, reads = [], writes = [] },
+  { from, to, asset = 'PLP', amount, fee_uplp, nonce, reads = [], writes = [], amountIsPlp = false },
   mnemonic,
   alphanumeric,
 ) {
   const canonical = normalizeAsset(asset);
   const readsSorted = [...reads].map(String).sort();
   const writesSorted = [...writes].map(String).sort();
-  const amountNum = typeof amount === 'bigint' ? Number(amount) : Number(amount);
+  const amountUplp = amountToUplp(amount, { amountIsPlp });
   const feeNum = typeof fee_uplp === 'bigint' ? Number(fee_uplp) : Number(fee_uplp);
   const message = {
     from,
     to,
     asset: canonical,
-    amount: amountNum,
+    amount: amountUplp,
     fee_uplp: feeNum,
     nonce: Number(nonce),
     reads: readsSorted,
@@ -254,13 +273,15 @@ export function signGatewayTransaction(
     from,
     to,
     asset: canonical,
-    amount: amountNum,
+    amount: amountUplp,
     fee_uplp: feeNum,
     nonce: message.nonce,
     reads: [...reads].map(String),
     writes: [...writes].map(String),
     sig_main: sigResult.signatures[0].signature_compact,
     sig_derived: sigResult.signatures[1].signature_compact,
+    pub_main: sigResult.signatures[0].pub_key,
+    pub_derived: sigResult.signatures[1].pub_key,
     _dual: sigResult,
   };
 }

@@ -1,4 +1,4 @@
-/* Platarium main — dashboard / scan palette */
+/* Platarium main - dashboard / scan palette */
 
 :root {
   --dash-bg: #0a0a0a;
@@ -52,7 +52,7 @@
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
-/* Thin custom scrollbar — matches dark UI */
+/* Thin custom scrollbar - matches dark UI */
 html,
 body,
 .app-scrollbar,
@@ -1019,7 +1019,7 @@ textarea.field-input {
   margin-top: 4px;
 }
 
-/* Hero balance — messenger-style raised section */
+/* Hero balance - messenger-style raised section */
 .hero-card {
   background: var(--bg-card);
   border: 1px solid var(--zinc-800);
@@ -1170,7 +1170,7 @@ textarea.field-input {
   opacity: 0.6;
 }
 
-/* Send — transaction details & memo tag */
+/* Send - transaction details & memo tag */
 .tx-memo-wrap.hidden {
   display: none;
 }
@@ -1437,7 +1437,7 @@ textarea.field-input {
   margin-bottom: 8px;
 }
 
-/* —— Dashboard shell (structured UX; stubs are labeled in copy) —— */
+/* -- Dashboard shell (structured UX; stubs are labeled in copy) -- */
 .page-kicker {
   margin: 0 0 12px;
   font-size: 10px;
@@ -2440,7 +2440,7 @@ textarea.field-input {
   min-width: 0;
 }
 
-/* Bottom navigation — floating pill (screenshot-style, dark) */
+/* Bottom navigation - floating pill (screenshot-style, dark) */
 .bottom-nav {
   flex-shrink: 0;
   padding: 10px 20px calc(12px + env(safe-area-inset-bottom, 0));
@@ -2572,7 +2572,7 @@ textarea.field-input {
   padding-top: 4px;
 }
 
-/* Asset detail — same visual language as home */
+/* Asset detail - same visual language as home */
 .asset-screen {
   padding-bottom: 8px;
 }

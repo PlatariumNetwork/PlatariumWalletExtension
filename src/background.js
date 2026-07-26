@@ -115,7 +115,7 @@ async function setLocale(locale) {
 }
 
 function requireUnlock() {
-  if (!sessionPassword) throw new Error('Wallet locked — enter password');
+  if (!sessionPassword) throw new Error('Wallet locked - enter password');
 }
 
 function sameSeed(a, b) {
@@ -124,7 +124,7 @@ function sameSeed(a, b) {
 
 function secretsForWallet(walletId) {
   const sec = unlockedVault.get(walletId);
-  if (!sec) throw new Error('Wallet locked — enter password');
+  if (!sec) throw new Error('Wallet locked - enter password');
   return sec;
 }
 
@@ -359,7 +359,7 @@ async function handleApi(payload, sender) {
       const { messengerSiteAuthPrompt: storedPrompt } =
         await chrome.storage.session.get('messengerSiteAuthPrompt');
 
-      // Orphan session prompt (e.g. service worker restarted) — clear so a new auth can start.
+      // Orphan session prompt (e.g. service worker restarted) - clear so a new auth can start.
       if (pendingMessengerSiteAuth.size === 0 && storedPrompt?.id) {
         await chrome.storage.session.remove('messengerSiteAuthPrompt').catch(() => {});
       }
@@ -373,7 +373,7 @@ async function handleApi(payload, sender) {
             );
           }
         } else if (storedPrompt.origin === origin) {
-          // Same site clicked "Continue" again — replace the stuck in-flight request.
+          // Same site clicked "Continue" again - replace the stuck in-flight request.
           rejectPendingSiteAuth(storedPrompt.id, new Error('Site authorization restarted'));
           await chrome.storage.session.remove('messengerSiteAuthPrompt').catch(() => {});
         } else {
@@ -673,7 +673,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
 });
 
 /**
- * Side Panel API — https://developer.chrome.com/docs/extensions/reference/api/sidePanel
+ * Side Panel API - https://developer.chrome.com/docs/extensions/reference/api/sidePanel
  * - When wallets exist: openPanelOnActionClick=true so the toolbar icon always opens the panel
  *   (programmatic sidePanel.open from the service worker is unreliable without a page gesture).
  * - When no wallets: openPanelOnActionClick=false; action.onClicked opens full-page onboarding.

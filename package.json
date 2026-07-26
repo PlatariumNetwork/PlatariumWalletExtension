@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "package:zip": "npm run build && cd dist && zip -r ../platarium-wallet-extension.zip .",
     "test:crypto": "node scripts/test-crypto.mjs"
   },
   "dependencies": {

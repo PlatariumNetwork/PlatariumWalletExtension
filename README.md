@@ -1,6 +1,6 @@
 # PlatariumWalletExtension
 
-Platarium Wallet — Chromium extension (Manifest V3). Keys stay local; UI opens in Chrome’s side panel. Source: **`PlatariumWalletChrome`**.
+Platarium Wallet - Chromium extension (Manifest V3). Keys stay local; UI opens in Chrome’s side panel. Source: **`PlatariumWalletChrome`**.
 
 **Requirements:** Chrome **114+**, Node.js **18+** (only to build).
 
@@ -23,7 +23,7 @@ Load the **`dist/`** folder in Chrome (not the repo root).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT - see [LICENSE](LICENSE).
 
 ---
 
