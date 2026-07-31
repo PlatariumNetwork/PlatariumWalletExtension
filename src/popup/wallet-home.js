@@ -112,7 +112,7 @@ export function renderHomeActivity(listEl, address, txs, asset, t) {
         <span class="home-watch-sub mono" title="${tx.hash || ''}">${shortHash(tx.hash)}</span>
       </div>
       <div class="home-watch-right">
-        <span class="home-watch-price">${sign}${tx.value ?? '0'} ${asset}</span>
+        <span class="home-watch-price">${sign}${formatUplpAsPlp(tx.value ?? '0', 8)} ${asset}</span>
         <span class="home-watch-change home-watch-change--${changeClass}">${formatTxAge(tx.timestamp, t)}</span>
       </div>
     `;

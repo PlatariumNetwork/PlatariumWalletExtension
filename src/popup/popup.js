@@ -1378,7 +1378,7 @@ function renderAssetTransactions(data) {
         <span class="home-watch-sub">${formatTxAge(tx.timestamp, t)}</span>
       </div>
       <div class="home-watch-right">
-        <span class="home-watch-price">${sign}${tx.value ?? ZERO_BALANCE} ${selectedAsset}</span>
+        <span class="home-watch-price">${sign}${formatUplpAsPlp(tx.value ?? ZERO_BALANCE, 8)} ${selectedAsset}</span>
         <span class="home-watch-change home-watch-change--${changeClass}">${
           dir === 'in' ? t('asset.received') : dir === 'out' ? t('asset.sent') : t('asset.self')
         }</span>

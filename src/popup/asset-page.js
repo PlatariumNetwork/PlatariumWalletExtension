@@ -1,4 +1,5 @@
 import { drawQrToCanvas } from './qr.js';
+import { formatUplpAsPlp } from '../lib/units.js';
 
 const ZERO_BALANCE = '0';
 
@@ -81,9 +82,8 @@ function formatChartDayLabel(ms, locale) {
 }
 
 function formatChartAmount(n) {
-  const v = Number(n) || 0;
-  if (Math.abs(v) >= 1e12) return v.toExponential(4);
-  return v.toLocaleString(undefined, { maximumFractionDigits: 8 });
+  // Ledger amounts are μPLP; chart tooltips show PLP like the rest of the wallet.
+  return formatUplpAsPlp(n, 8);
 }
 
 export function buildChartPoints(balance, txs, address, asset, rangeKey, locale) {

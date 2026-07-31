@@ -2882,9 +2882,7 @@
     });
   }
   function formatChartAmount(n) {
-    const v = Number(n) || 0;
-    if (Math.abs(v) >= 1e12) return v.toExponential(4);
-    return v.toLocaleString(void 0, { maximumFractionDigits: 8 });
+    return formatUplpAsPlp(n, 8);
   }
   function buildChartPoints(balance, txs, address, asset, rangeKey, locale) {
     const now = /* @__PURE__ */ new Date();
@@ -3180,7 +3178,7 @@
         <span class="home-watch-sub mono" title="${tx.hash || ""}">${shortHash(tx.hash)}</span>
       </div>
       <div class="home-watch-right">
-        <span class="home-watch-price">${sign}${tx.value ?? "0"} ${asset}</span>
+        <span class="home-watch-price">${sign}${formatUplpAsPlp(tx.value ?? "0", 8)} ${asset}</span>
         <span class="home-watch-change home-watch-change--${changeClass}">${formatTxAge(tx.timestamp, t3)}</span>
       </div>
     `;
@@ -4781,7 +4779,7 @@
         <span class="home-watch-sub">${formatTxAge(tx.timestamp, t)}</span>
       </div>
       <div class="home-watch-right">
-        <span class="home-watch-price">${sign}${tx.value ?? ZERO_BALANCE2} ${selectedAsset}</span>
+        <span class="home-watch-price">${sign}${formatUplpAsPlp(tx.value ?? ZERO_BALANCE2, 8)} ${selectedAsset}</span>
         <span class="home-watch-change home-watch-change--${changeClass}">${dir === "in" ? t("asset.received") : dir === "out" ? t("asset.sent") : t("asset.self")}</span>
       </div>
     `;
