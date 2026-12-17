@@ -225,7 +225,6 @@ export function paintHomeAssets(data) {
   const total = $('balance-display');
   if (total) total.textContent = session.balancesHidden ? '****' : session.dollarHeadline(rows);
   renderAssetsList($('home-assets-list'), session.maskAssetBalances(rows), t, {
-    homeDashboard: true,
     address: data.address,
     transactions: data.transactions || [],
   });
