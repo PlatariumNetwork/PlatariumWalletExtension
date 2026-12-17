@@ -3,6 +3,7 @@ import {
   readMnemonicFromWordInputs,
   clearMnemonicWordInputs,
 } from '../mnemonic-input.js';
+import { gramPhraseFromPlatarium } from '../crypto/ton-mnemonic.js';
 
 function api(payload) {
   return new Promise((resolve, reject) => {
@@ -20,7 +21,7 @@ function api(payload) {
 
 const SELECT_KEY = 'selectedWalletId';
 const PIN_MIN = 4;
-const PIN_MAX = 12;
+const PIN_MAX = 20;
 const LOCKOUT_KEY = 'platarium_wallet_pin_lockout_v1';
 const FAILS_BEFORE_LOCK = 3;
 const BASE_LOCK_SEC = 60;
@@ -102,10 +103,10 @@ async function clearPendingBackup() {
   await chrome.storage.session.remove(BACKUP_SESSION_KEY);
 }
 
-function renderMnemonicLists(mnemonic) {
+function renderWordLists(mnemonic, listAId, listBId) {
   const words = String(mnemonic).trim().split(/\s+/).filter(Boolean);
-  const listA = $('backup-mnemonic-a');
-  const listB = $('backup-mnemonic-b');
+  const listA = $(listAId);
+  const listB = $(listBId);
   if (!listA || !listB) return;
   listA.innerHTML = '';
   listB.innerHTML = '';
@@ -121,6 +122,11 @@ function renderMnemonicLists(mnemonic) {
     li.innerHTML = `<span class="mnemonic-index">${i + 13}</span><span class="mnemonic-word">${second[i]}</span>`;
     listB.appendChild(li);
   }
+}
+
+function renderMnemonicLists(mnemonic) {
+  renderWordLists(mnemonic, 'backup-mnemonic-a', 'backup-mnemonic-b');
+  renderWordLists(gramPhraseFromPlatarium(mnemonic), 'backup-gram-a', 'backup-gram-b');
 }
 
 function resetBackupConfirm() {
@@ -371,8 +377,10 @@ function updatePinDots() {
   if (pinValue.length === 0) {
     el.textContent = '· · · ·';
     el.classList.add('pin-dots--empty');
+    el.classList.remove('pin-dots--long');
   } else {
     el.classList.remove('pin-dots--empty');
+    el.classList.toggle('pin-dots--long', pinValue.length > 10);
     el.textContent = '\u2022'.repeat(pinValue.length);
   }
 }
@@ -381,7 +389,8 @@ function updateKeypadDisabled() {
   const mount = $('pin-keypad');
   if (!mount) return;
   mount.querySelectorAll('.pin-key').forEach((btn) => {
-    btn.disabled = pinBusy;
+    const needsDigits = btn.classList.contains('pin-key-ok');
+    btn.disabled = pinBusy || (needsDigits && pinValue.length < PIN_MIN);
   });
 }
 
@@ -406,8 +415,13 @@ function renderPinKeypad() {
 
   const rowLast = document.createElement('div');
   rowLast.className = 'pin-keypad-row-last';
-  const sp1 = document.createElement('span');
-  sp1.className = 'pin-keypad-spacer';
+  const sp1 = document.createElement('button');
+  sp1.type = 'button';
+  sp1.className = 'pin-key pin-key-ok';
+  sp1.textContent = 'OK';
+  sp1.addEventListener('click', () => {
+    void maybeAttemptPinUnlock();
+  });
   const mid = document.createElement('button');
   mid.type = 'button';
   mid.className = 'pin-key';
@@ -439,7 +453,7 @@ function appendPinDigit(d) {
     if (pinValue.length >= PIN_MAX) return;
     pinValue += String(d);
     updatePinDots();
-    await maybeAttemptPinUnlock();
+    updateKeypadDisabled();
   })();
 }
 
@@ -447,6 +461,7 @@ function backspacePin() {
   if (pinBusy || pinValue.length === 0) return;
   pinValue = pinValue.slice(0, -1);
   updatePinDots();
+  updateKeypadDisabled();
 }
 
 async function onPinUnlocked() {
@@ -517,10 +532,10 @@ function initPinGate() {
   }
   if (sub) {
     sub.textContent = isUnlock
-      ? 'Enter your PIN (4–12 digits) to unlock your wallet on this device.'
+      ? 'Enter your PIN (4–20 digits), then press OK.'
       : pinFlow === 'import'
-        ? 'Choose a PIN (4–12 digits) to encrypt your imported wallet on this device.'
-        : 'Choose a PIN (4–12 digits) to encrypt your new wallet on this device.';
+        ? 'Choose a PIN (4–20 digits), then press OK. It encrypts the imported wallet on this device.'
+        : 'Choose a PIN (4–20 digits), then press OK. It encrypts the new wallet on this device.';
   }
   if (backBtn) backBtn.classList.toggle('hidden', isUnlock);
   if (passInput) passInput.autocomplete = isUnlock ? 'current-password' : 'new-password';

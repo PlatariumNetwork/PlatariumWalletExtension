@@ -95,7 +95,7 @@
 
         <div class="scroll-region app-scrollbar">
           <!-- Wallet home -->
-          <div id="tab-wallet" class="tab-panel home-screen main-nav-panel">
+          <div id="tab-wallet" class="tab-panel home-screen home-dashboard main-nav-panel">
             <header class="home-profile">
               <div class="home-profile-main">
                 <div id="home-avatar" class="home-avatar" aria-hidden="true">A</div>
@@ -133,16 +133,15 @@
 
             <select id="wallet-select" class="home-account-select" tabindex="-1" aria-hidden="true"></select>
 
-            <div class="home-balance-card">
-              <span class="home-balance-label" data-i18n="home.currentBalance">Current balance</span>
-              <div class="home-balance-row">
-                <span id="balance-display" class="home-balance-value">0</span>
-                <span class="home-balance-unit">PLP</span>
-              </div>
-              <span id="home-balance-change" class="home-change-pill">+0.00% <span data-i18n="home.last24h">last 24 hours</span></span>
+            <section class="home-dashboard-hero card-solid" aria-label="Portfolio">
+            <div class="home-total home-total--dashboard">
+              <span class="home-total-label" data-i18n="home.totalBalance">Total balance</span>
+              <p id="balance-display" class="home-total-value">…</p>
+              <p id="home-balance-change" class="home-change-pill home-change-pill--dashboard hidden" aria-live="polite"></p>
+              <p id="home-hold-line" class="home-hold-line hidden"></p>
             </div>
 
-            <div class="home-quick-actions">
+            <div class="home-quick-actions home-quick-actions--dashboard">
               <button type="button" id="btn-home-receive" class="home-quick-btn">
                 <span class="home-quick-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -158,11 +157,11 @@
                 </span>
                 <span class="home-quick-label" data-i18n="wallet.send">Send</span>
               </button>
-              <button type="button" id="btn-home-swap" class="home-quick-btn" disabled data-i18n-title="home.featureSoon" title="Coming soon">
+              <button type="button" id="btn-home-deals" class="home-quick-btn">
                 <span class="home-quick-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9" /><path d="M3 11V9a4 4 0 0 1 4-4h14" /><polyline points="7 23 3 19 7 15" /><path d="M21 13v2a4 4 0 0 1-4 4H3" /></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z" /></svg>
                 </span>
-                <span class="home-quick-label" data-i18n="home.featureSoon">Soon</span>
+                <span class="home-quick-label" data-i18n="deals.nav">Deals</span>
               </button>
               <button type="button" id="btn-home-more" class="home-quick-btn">
                 <span class="home-quick-icon" aria-hidden="true">
@@ -171,41 +170,52 @@
                 <span class="home-quick-label" data-i18n="home.more">More</span>
               </button>
             </div>
+            </section>
 
-            <div class="home-section-head">
-              <h2 class="home-section-title" data-i18n="home.myAssets">My assets</h2>
-              <button type="button" id="btn-home-see-assets" class="home-link-btn" data-i18n="home.seeAll">See all</button>
-            </div>
-
-            <div class="home-asset-tabs" role="tablist" data-i18n-aria="home.assetTabs" aria-label="Asset categories">
-              <button type="button" class="home-asset-tab active" role="tab" aria-selected="true" data-i18n="home.tabCrypto">Crypto</button>
-              <button type="button" class="home-asset-tab" role="tab" aria-selected="false" disabled data-i18n="home.tabNfts">NFTs</button>
-              <button type="button" class="home-asset-tab" role="tab" aria-selected="false" disabled data-i18n="home.tabOther">Other</button>
-            </div>
-
-            <div class="home-asset-scroll">
-              <button type="button" class="home-asset-card" data-asset="PLP" aria-pressed="false">
-                <div class="home-asset-card-top">
-                  <span class="home-asset-card-icon">
-                    <img src="https://prevedere.platarium.com/logo/PlatariumWalletCLI.png" alt="" width="20" height="20" />
-                  </span>
-                  <span class="home-asset-card-name">PLP</span>
-                </div>
-                <svg id="home-spark-plp" class="home-sparkline" viewBox="0 0 120 40" aria-hidden="true"></svg>
-                <div class="home-asset-card-foot">
-                  <span id="home-plp-change" class="home-asset-change home-asset-change--up">+0.00%</span>
-                  <span class="home-asset-bal"><span id="dash-asset-native-bal" class="mono">0</span> PLP</span>
-                </div>
+            <section class="home-dashboard-block" aria-labelledby="home-assets-heading">
+            <div class="home-section-head home-assets-head">
+              <h2 id="home-assets-heading" class="home-section-title" data-i18n="home.myAssets">My assets</h2>
+              <div class="home-asset-tools">
+              <label class="home-zero-switch">
+                <input type="checkbox" id="toggle-zero-assets" aria-label="Show zero balances" />
+                <span class="home-zero-switch-track" aria-hidden="true"></span>
+                <span class="home-zero-switch-mark" aria-hidden="true">0</span>
+              </label>
+              <button
+                type="button"
+                id="btn-hide-balances"
+                class="home-balances-btn"
+                data-i18n-aria="home.hideBalances"
+                aria-pressed="false"
+                aria-label="Hide balances"
+              >
+                <svg class="home-balances-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg class="home-balances-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <path d="M3 3l18 18" />
+                  <path d="M10.6 10.6A3 3 0 0 0 12 15a3 3 0 0 0 2.1-1" />
+                  <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a18.5 18.5 0 0 1-3.2 4.4" />
+                  <path d="M6.1 6.1C3.7 7.8 2 12 2 12s3.5 7 10 7a10.8 10.8 0 0 0 4.1-.8" />
+                </svg>
               </button>
+              </div>
             </div>
+            <div id="home-assets-list" class="assets-list card-solid home-assets-list home-dashboard-card" role="list"></div>
+            </section>
 
-            <div class="home-section-head">
-              <h2 class="home-section-title" data-i18n="home.activity">Activity</h2>
-              <button type="button" id="btn-home-see-activity" class="home-link-btn" data-i18n="home.seeAll">See all</button>
+            <section class="home-dashboard-block" aria-labelledby="home-activity-heading">
+            <div class="home-section-head home-activity-head">
+              <h2 id="home-activity-heading" class="home-section-title" data-i18n="home.activity">Activity</h2>
             </div>
-            <div id="home-activity-list" class="home-watchlist card-solid">
-              <p class="home-watch-empty" data-i18n="home.noActivity">No recent activity</p>
+            <div id="home-activity-pending" class="activity-pending hidden" aria-live="polite"></div>
+            <p id="home-activity-pending-err" class="form-error hidden" role="alert"></p>
+            <div class="home-activity-card card-solid home-dashboard-card">
+              <div id="home-activity-preview" class="activity-list" role="list"></div>
+              <button type="button" id="btn-home-see-activity" class="home-activity-all" data-i18n="home.viewAll">View all</button>
             </div>
+            </section>
           </div>
 
           <!-- All assets -->
@@ -218,27 +228,113 @@
                 data-i18n-aria="assets.backToWallet"
                 aria-label="Back to wallet"
               >‹</button>
-              <h2 class="settings-subtitle" data-i18n="home.myAssets">My assets</h2>
+              <h2 id="assets-screen-title" class="settings-subtitle">My assets</h2>
             </div>
+            <form id="token-add-form" class="token-add" autocomplete="off">
+              <input id="token-add-input" class="token-add-input mono" data-i18n-placeholder="tokens.placeholder" placeholder="0x… or UQ…" spellcheck="false" />
+              <button type="submit" class="token-add-btn" data-i18n="tokens.add">Add</button>
+            </form>
+            <p id="token-add-err" class="token-add-err" role="status"></p>
+            <button type="button" id="btn-hidden-tokens" class="token-hidden-btn hidden"></button>
             <div id="assets-list" class="assets-list card-solid" role="list"></div>
+          </div>
+
+          <div id="tab-split" class="tab-panel home-screen assets-screen main-nav-panel hidden">
+            <div class="settings-subhead assets-screen-head">
+              <button type="button" id="btn-split-back" class="settings-back-btn" aria-label="Back">‹</button>
+              <h2 id="asset-split-title" class="settings-subtitle">USDT</h2>
+            </div>
+            <div id="asset-split-list" class="assets-list card-solid" role="list"></div>
           </div>
 
           <!-- All activity -->
           <div id="tab-activity" class="tab-panel home-screen activity-screen main-nav-panel hidden">
-            <div class="settings-subhead activity-screen-head">
-              <button
-                type="button"
-                id="btn-activity-back"
-                class="settings-back-btn"
-                data-i18n-aria="activity.backToWallet"
-                aria-label="Back to wallet"
-              >‹</button>
-              <h2 class="settings-subtitle" data-i18n="home.activity">Activity</h2>
+            <h2 class="home-section-title activity-screen-title" data-i18n="home.activity">Activity</h2>
+            <div id="activity-pending" class="activity-pending hidden" aria-live="polite"></div>
+            <p id="activity-pending-err" class="form-error hidden" role="alert"></p>
+            <div id="activity-receipt" class="card-solid send-tx-card hidden">
+              <div class="activity-receipt-head">
+                <span data-i18n="activity.receipt">Receipt</span>
+                <button type="button" id="btn-activity-receipt-close" class="token-hidden-btn" data-i18n="activity.close">Close</button>
+              </div>
+              <dl class="send-tx-list">
+                <div class="send-tx-row">
+                  <dt data-i18n="send.status">Status</dt>
+                  <dd id="activity-receipt-status"></dd>
+                </div>
+                <div class="send-tx-row">
+                  <dt data-i18n="send.asset">Asset</dt>
+                  <dd id="activity-receipt-asset"></dd>
+                </div>
+                <div class="send-tx-row">
+                  <dt data-i18n="send.amount">Amount</dt>
+                  <dd id="activity-receipt-amount"></dd>
+                </div>
+                <div class="send-tx-row">
+                  <dt data-i18n="send.from">From</dt>
+                  <dd id="activity-receipt-from" class="mono"></dd>
+                </div>
+                <div class="send-tx-row">
+                  <dt data-i18n="send.to">To</dt>
+                  <dd id="activity-receipt-to" class="mono"></dd>
+                </div>
+                <div class="send-tx-row">
+                  <dt id="activity-receipt-fee-label" data-i18n="send.feePaid">Fee paid</dt>
+                  <dd id="activity-receipt-fee" class="mono"></dd>
+                </div>
+                <div class="send-tx-row">
+                  <dt data-i18n="send.hash">Hash</dt>
+                  <dd id="activity-receipt-hash" class="mono"></dd>
+                </div>
+                <div id="activity-receipt-explorer-row" class="send-tx-row hidden">
+                  <dt data-i18n="send.explorer">Explorer</dt>
+                  <dd><a id="activity-receipt-explorer" class="send-tx-explorer" target="_blank" rel="noopener noreferrer"></a></dd>
+                </div>
+              </dl>
             </div>
+            <div id="activity-filters" class="activity-filters" role="tablist"></div>
             <div id="activity-tx-list" class="activity-list card-solid" role="list"></div>
+            <button type="button" id="btn-activity-more" class="home-activity-all hidden" data-i18n="activity.loadMore">Load older</button>
+            <p id="activity-more-err" class="token-add-err" role="status"></p>
           </div>
 
           <!-- Asset detail + Send flow -->
+          <div id="tab-deals" class="tab-panel home-screen deals-screen main-nav-panel hidden">
+            <div class="settings-subhead assets-screen-head">
+              <button type="button" id="btn-deals-back" class="settings-back-btn" data-i18n-aria="deals.back" aria-label="Back">‹</button>
+              <h2 class="settings-subtitle" data-i18n="deals.title">Deals</h2>
+            </div>
+            <div class="home-asset-tabs" role="tablist">
+              <button type="button" class="home-asset-tab active" data-deals-mode="mine" aria-selected="true" data-i18n="deals.mine">My deals</button>
+              <button type="button" class="home-asset-tab" data-deals-mode="volunteer" aria-selected="false" data-i18n="deals.volunteer">Volunteer</button>
+            </div>
+            <p id="deals-err" class="form-error hidden" role="alert"></p>
+            <div id="deals-pane-mine">
+              <form id="deal-create-form" class="card-solid deal-form" autocomplete="off">
+                <label class="field-label" for="deal-beneficiary" data-i18n="deals.counterparty">Counterparty address</label>
+                <input id="deal-beneficiary" class="field-input mono" />
+                <label class="field-label" id="deal-node-label" data-i18n="deals.node">Guarantor</label>
+                <p id="deal-node" class="field-input field-input--readonly deal-node-value mono" role="status" aria-readonly="true"></p>
+                <p class="deal-fee-preview" data-i18n="deals.nodeHint">Assigned by the network. You cannot choose it.</p>
+                <label class="field-label" for="deal-amount" data-i18n="deals.amount">Amount (PLP)</label>
+                <input id="deal-amount" class="field-input mono" inputmode="decimal" />
+                <p id="deal-fee-preview" class="deal-fee-preview"></p>
+                <label class="field-label" for="deal-terms" data-i18n="deals.terms">Terms</label>
+                <textarea id="deal-terms" class="field-input deal-terms" rows="4"></textarea>
+                <label class="field-label" for="deal-days" data-i18n="deals.days">Days until expiry</label>
+                <input id="deal-days" class="field-input" type="number" min="1" value="7" />
+                <button type="button" id="btn-deal-create" class="btn btn-primary btn-block" data-i18n="deals.create">Lock PLP</button>
+              </form>
+              <div id="deals-list" class="deals-list"></div>
+            </div>
+            <div id="deals-pane-volunteer" class="hidden">
+              <p class="deal-volunteer-note" data-i18n="deals.volunteerNote">You see the terms only. Addresses and amounts stay off this screen.</p>
+              <div id="vol-status" class="deals-list"></div>
+              <h3 class="deal-section-title" data-i18n="deals.casesTitle">Cases waiting for your vote</h3>
+              <div id="deals-volunteer-list" class="deals-list"></div>
+            </div>
+          </div>
+
           <div id="asset-send-flow" class="asset-send-flow main-nav-panel hidden">
             <div class="asset-send-flow-stage">
           <div id="tab-asset" class="tab-panel home-screen asset-screen asset-send-flow-panel asset-send-flow-panel--asset hidden">
@@ -256,21 +352,18 @@
             <div id="asset-hero-slider" class="asset-hero-slider">
               <div class="asset-hero-stage">
                 <div class="asset-hero-panel asset-hero-panel--chart">
-                  <div class="home-balance-card asset-balance-chart-card">
-                    <div class="asset-balance-chart-top">
-                      <span class="home-balance-label asset-balance-label" data-i18n="home.currentBalance">Current balance</span>
-                      <div class="home-asset-tabs asset-chart-tabs" role="group" data-i18n-aria="asset.chartRange" aria-label="Chart range">
-                        <button type="button" class="home-asset-tab chart-range-btn active" data-range="7d">7D</button>
-                        <button type="button" class="home-asset-tab chart-range-btn" data-range="28d">28D</button>
-                        <button type="button" class="home-asset-tab chart-range-btn" data-range="all" data-i18n="asset.allTime">All</button>
-                      </div>
+                  <div class="home-total asset-total">
+                    <span class="home-total-label asset-balance-label" data-i18n="home.currentBalance">Current balance</span>
+                    <div class="home-balance-row asset-balance-row">
+                      <span id="asset-page-balance" class="home-total-value asset-page-balance-value">0</span>
+                      <span id="asset-page-symbol" class="asset-total-unit">PLP</span>
                     </div>
-                    <div class="asset-balance-chart-center">
-                      <div class="home-balance-row asset-balance-row">
-                        <span id="asset-page-balance" class="home-balance-value asset-page-balance-value">0</span>
-                        <span id="asset-page-symbol" class="home-balance-unit">PLP</span>
-                      </div>
-                      <span id="asset-page-change" class="home-change-pill asset-change-pill">+0.00% <span data-i18n="home.last24h">last 24 hours</span></span>
+                    <p id="asset-page-fiat" class="asset-total-fiat hidden"></p>
+                    <span id="asset-page-change" class="asset-total-meta">+0.00% <span data-i18n="home.last24h">last 24 hours</span></span>
+                    <div class="home-asset-tabs asset-chart-tabs" role="group" data-i18n-aria="asset.chartRange" aria-label="Chart range">
+                      <button type="button" class="home-asset-tab chart-range-btn active" data-range="7d">7D</button>
+                      <button type="button" class="home-asset-tab chart-range-btn" data-range="28d">28D</button>
+                      <button type="button" class="home-asset-tab chart-range-btn" data-range="all" data-i18n="asset.allTime">All</button>
                     </div>
                     <div class="asset-chart-inner">
                       <div id="asset-chart-tooltip" class="asset-chart-tooltip hidden" role="tooltip" aria-hidden="true"></div>
@@ -367,9 +460,10 @@
                 data-i18n-aria="send.backToAsset"
                 aria-label="Back to asset"
               >‹</button>
-              <h2 class="settings-subtitle" data-i18n="send.heading">Send</h2>
+              <h2 id="send-screen-title" class="settings-subtitle" data-i18n="send.heading">Send</h2>
             </div>
 
+            <div id="send-step-compose" class="send-step">
             <div class="home-balance-card send-hero-card">
               <span class="home-balance-label send-hero-label" data-i18n="send.sendingAsset">Sending</span>
               <div class="send-hero-row">
@@ -380,17 +474,19 @@
               </div>
               <div class="send-fee-row">
                 <span class="send-fee-label" data-i18n="send.feePreview">Fee preview</span>
-                <span class="send-fee-value mono">-</span>
+                <span id="send-fee-preview" class="send-fee-value mono">-</span>
               </div>
             </div>
 
             <div class="home-balance-card send-form-card">
               <label class="send-field-label" for="tx-to" data-i18n="send.recipient">Recipient</label>
-              <input type="text" id="tx-to" class="send-field-input mono" placeholder="Px…" />
-              <label class="send-field-label" for="tx-amount" data-i18n="send.amount">Amount (PLP)</label>
+              <input type="text" id="tx-to" class="send-field-input mono" placeholder="Px…" autocomplete="off" spellcheck="false" />
+              <p id="send-address-check" class="send-address-check" role="status"></p>
+              <label id="send-amount-label" class="send-field-label" for="tx-amount">Amount (PLP)</label>
               <input type="text" id="tx-amount" class="send-field-input" value="0.001" />
-              <p class="send-field-footnote" data-i18n="send.amountHint">Enter PLP. Converted to μPLP automatically before signing (1 PLP = 1,000,000 μPLP).</p>
-              <div class="send-two-col">
+              <p class="send-field-footnote send-platarium-only" data-i18n="send.amountHint">Enter PLP. Converted to μPLP automatically before signing (1 PLP = 1,000,000 μPLP).</p>
+              <p id="send-chain-hint" class="send-field-footnote hidden"></p>
+              <div class="send-two-col send-platarium-only">
                 <div>
                   <label class="send-field-label" for="tx-fee" data-i18n="send.fee">Fee (μPLP)</label>
                   <input type="text" id="tx-fee" class="send-field-input" value="1" />
@@ -402,7 +498,7 @@
                 </div>
               </div>
               <input type="hidden" id="tx-asset" value="PLP" />
-              <div id="tx-memo-wrap" class="tx-memo-wrap">
+              <div id="tx-memo-wrap" class="tx-memo-wrap send-platarium-only">
                 <label class="send-field-label" for="tx-memo" data-i18n="send.memo">Memo tag</label>
                 <input
                   type="text"
@@ -414,8 +510,60 @@
                 />
                 <p class="send-field-note" data-i18n="send.memoFootnote">Supported for PLP and Platarium tokens. Included in transaction writes.</p>
               </div>
-              <button type="button" id="btn-sign-send" class="send-submit-btn" data-i18n="send.reviewSend">Review &amp; send</button>
+              <button type="button" id="btn-sign-send" class="send-submit-btn" data-i18n="send.continueToReview">Continue</button>
               <p id="send-err" class="send-field-error"></p>
+            </div>
+            </div>
+
+            <div id="send-step-review" class="send-step hidden" hidden>
+              <div class="home-balance-card send-review-card">
+                <p class="send-review-kicker" data-i18n="send.reviewKicker">You are sending</p>
+                <p id="send-review-amount" class="send-review-amount mono">—</p>
+                <dl class="send-review-list">
+                  <div class="send-review-row">
+                    <dt data-i18n="send.to">To</dt>
+                    <dd id="send-review-to" class="mono">—</dd>
+                  </div>
+                  <div class="send-review-row">
+                    <dt data-i18n="send.from">From</dt>
+                    <dd id="send-review-from" class="mono">—</dd>
+                  </div>
+                  <div class="send-review-row">
+                    <dt data-i18n="send.asset">Asset</dt>
+                    <dd id="send-review-asset">—</dd>
+                  </div>
+                  <div class="send-review-row">
+                    <dt data-i18n="send.networkFee">Network fee</dt>
+                    <dd id="send-review-fee" class="mono">—</dd>
+                  </div>
+                  <div id="send-review-memo-row" class="send-review-row hidden">
+                    <dt data-i18n="send.memo">Memo tag</dt>
+                    <dd id="send-review-memo" class="mono">—</dd>
+                  </div>
+                </dl>
+              </div>
+              <button type="button" id="btn-send-confirm" class="send-submit-btn" data-i18n="send.confirmSend">Confirm &amp; send</button>
+              <button type="button" id="btn-send-review-edit" class="send-secondary-btn" data-i18n="send.editTransfer">Edit</button>
+              <p id="send-review-err" class="send-field-error"></p>
+            </div>
+
+            <div id="send-step-submitting" class="send-step send-step--center hidden" hidden aria-busy="true">
+              <div class="send-outcome send-outcome--pending" role="status" aria-live="polite">
+                <span class="send-outcome-spinner" aria-hidden="true"></span>
+                <p class="send-outcome-title" data-i18n="send.submitting">Sending…</p>
+                <p class="send-outcome-sub" data-i18n="send.submittingHint">Stay on this screen until signing finishes.</p>
+              </div>
+            </div>
+
+            <div id="send-step-result" class="send-step hidden" hidden>
+              <div id="send-outcome" class="send-outcome" role="status" aria-live="polite">
+                <span id="send-outcome-icon" class="send-outcome-icon" aria-hidden="true"></span>
+                <h3 id="send-outcome-title" class="send-outcome-title"></h3>
+                <p id="send-outcome-sub" class="send-outcome-sub"></p>
+              </div>
+              <button type="button" id="btn-send-done" class="send-submit-btn" data-i18n="send.done">Done</button>
+              <button type="button" id="btn-send-retry" class="send-secondary-btn hidden" data-i18n="send.tryAgain">Try again</button>
+              <button type="button" id="btn-send-toggle-details" class="send-secondary-btn hidden" data-i18n="send.showDetails">Transaction details</button>
             </div>
 
             <div id="send-tx-details" class="home-watchlist card-solid send-tx-card hidden">
@@ -453,6 +601,10 @@
                   <dt data-i18n="send.hash">Hash</dt>
                   <dd id="send-tx-hash" class="mono"></dd>
                 </div>
+                <div id="send-tx-explorer-row" class="send-tx-row hidden">
+                  <dt data-i18n="send.explorer">Explorer</dt>
+                  <dd><a id="send-tx-explorer" class="send-tx-explorer" target="_blank" rel="noopener noreferrer"></a></dd>
+                </div>
               </dl>
               <div id="send-tx-memo-row" class="send-tx-memo hidden">
                 <span class="send-tx-memo-label" data-i18n="send.memo">Memo tag</span>
@@ -476,6 +628,7 @@
             <div class="preferences-slide-stage">
             <div id="settings-screen-list" class="settings-screen preferences-screen-list slide-panel">
               <h2 class="home-section-title preferences-title" data-i18n="settings.preferences">Preferences</h2>
+              <p id="extension-version" class="preferences-version mono" hidden></p>
               <ul
                 class="settings-category-list preferences-category-list card-solid"
                 role="listbox"
@@ -650,10 +803,17 @@
                     <ul id="seed-reveal-mnemonic-a" class="mnemonic-word-list"></ul>
                     <ul id="seed-reveal-mnemonic-b" class="mnemonic-word-list"></ul>
                   </div>
+                  <p class="backup-section-label" data-i18n="settings.gramPhrase">GRAM phrase</p>
+                  <p class="dash-footnote" data-i18n="settings.gramPhraseHint">These 24 words are for a TON wallet. They are not the Platarium phrase.</p>
+                  <div class="mnemonic-grid">
+                    <ul id="seed-reveal-gram-a" class="mnemonic-word-list"></ul>
+                    <ul id="seed-reveal-gram-b" class="mnemonic-word-list"></ul>
+                  </div>
                   <p class="backup-section-label" data-i18n="settings.alphanumeric">Alphanumeric</p>
                   <p id="seed-reveal-alpha" class="backup-value backup-value--alpha mono"></p>
                   <div class="seed-reveal-actions">
                     <button type="button" id="btn-copy-seed" class="btn btn-ghost btn-sm" data-i18n="settings.copyPhrase">Copy phrase</button>
+                    <button type="button" id="btn-copy-gram" class="btn btn-ghost btn-sm" data-i18n="settings.copyGram">Copy GRAM phrase</button>
                     <button type="button" id="btn-copy-alpha" class="btn btn-ghost btn-sm" data-i18n="settings.copyAlpha">Copy alphanumeric</button>
                     <button type="button" id="btn-hide-seed" class="btn btn-secondary btn-sm" data-i18n="settings.hide">Hide</button>
                   </div>
@@ -764,6 +924,12 @@
                         <ul id="create-backup-mnemonic-a" class="mnemonic-word-list"></ul>
                         <ul id="create-backup-mnemonic-b" class="mnemonic-word-list"></ul>
                       </div>
+                      <p class="backup-section-label" data-i18n="settings.gramPhrase">GRAM phrase</p>
+                      <p class="dash-footnote" data-i18n="settings.gramPhraseHint">These 24 words are for a TON wallet. They are not the Platarium phrase.</p>
+                      <div class="mnemonic-grid">
+                        <ul id="create-backup-gram-a" class="mnemonic-word-list"></ul>
+                        <ul id="create-backup-gram-b" class="mnemonic-word-list"></ul>
+                      </div>
                       <p class="backup-section-label" data-i18n="settings.alphanumeric">Alphanumeric</p>
                       <p id="create-backup-alpha" class="backup-value backup-value--alpha mono"></p>
                     </div>
@@ -812,8 +978,12 @@
                 <h2 class="settings-subtitle" data-i18n="settings.network">Network</h2>
               </div>
               <div class="card-solid">
-                <label class="field-label" for="rpc-url" data-i18n="settings.rpcUrl">RPC URL</label>
+                <label class="field-label" for="rpc-url" data-i18n="settings.rpcUrl">Platarium RPC</label>
                 <input type="url" id="rpc-url" class="field-input" placeholder="https://…" />
+                <label class="field-label network-rpc-label" for="sepolia-rpc-url" data-i18n="settings.rpcSepolia">Ethereum Sepolia</label>
+                <input type="url" id="sepolia-rpc-url" class="field-input" placeholder="https://…" />
+                <label class="field-label network-rpc-label" for="ton-rpc-url" data-i18n="settings.rpcTon">GRAM</label>
+                <input type="url" id="ton-rpc-url" class="field-input" placeholder="https://testnet.toncenter.com" />
                 <button type="button" id="btn-save-rpc" class="btn btn-secondary btn-block" data-i18n="settings.saveRpc">Save RPC</button>
               </div>
               <div class="card-solid">
@@ -844,10 +1014,10 @@
                 <polyline points="9 22 9 12 15 12 15 22" />
               </svg>
             </button>
-            <button type="button" class="nav-item" data-tab="assets" data-i18n-aria="nav.assets" aria-label="Assets">
+            <button type="button" class="nav-item" data-tab="activity" data-i18n-aria="nav.activity" aria-label="Activity">
               <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <circle cx="8" cy="8" r="5.5" />
-                <circle cx="16" cy="16" r="5.5" />
+                <circle cx="12" cy="12" r="8" />
+                <path d="M12 8v5l3 2" />
               </svg>
             </button>
             <button
@@ -945,6 +1115,18 @@
         </div>
       </div>
 
+      <div id="stay-lock" class="stay-lock hidden" role="dialog" aria-modal="true" aria-labelledby="stay-lock-title">
+        <div class="stay-lock-card">
+          <h2 id="stay-lock-title" class="stay-lock-title"></h2>
+          <p id="stay-lock-body" class="stay-lock-body"></p>
+          <p id="stay-lock-count" class="stay-lock-count" aria-live="polite"></p>
+          <div id="stay-lock-meter" class="stay-lock-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-labelledby="stay-lock-count">
+            <span id="stay-lock-bar" class="stay-lock-bar"></span>
+          </div>
+          <button type="button" id="btn-stay-lock" class="btn btn-primary btn-block"></button>
+        </div>
+      </div>
+
       <!-- Messenger / web: site authorization after PIN unlock -->
       <div
         id="site-auth-overlay"
@@ -957,6 +1139,8 @@
           <h2 id="site-auth-title" class="site-auth-title" data-i18n="siteAuth.title">Authorize website</h2>
           <p class="site-auth-label" data-i18n="siteAuth.siteAddress">Site address</p>
           <p id="site-auth-origin" class="site-auth-origin mono"></p>
+          <p class="site-auth-label" data-i18n="siteAuth.account">Account</p>
+          <p id="site-auth-account" class="site-auth-account mono"></p>
           <p class="site-auth-lead" data-i18n="siteAuth.lead">
             Allow this site to sign in to Platarium Messenger using your Platarium Multi Pass?
           </p>

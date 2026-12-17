@@ -1,5 +1,5 @@
 import * as esbuild from 'esbuild';
-import { mkdirSync, copyFileSync, existsSync, statSync } from 'fs';
+import { mkdirSync, copyFileSync, existsSync, statSync, rmSync } from 'fs';
 import { execSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import path from 'path';
@@ -66,6 +66,8 @@ function logRows(rows) {
 
 mkdirSync(path.join(dist, 'popup'), { recursive: true });
 mkdirSync(path.join(dist, 'assets'), { recursive: true });
+// Old nested onboarding path; package only ships root home.html / home.js / home.css.
+rmSync(path.join(dist, 'home'), { recursive: true, force: true });
 
 const buildStart = performance.now();
 const rows = [];
@@ -79,6 +81,7 @@ rows.push(
     entryPoints: [path.join(src, 'background.js')],
     outfile: path.join(dist, 'background.js'),
     format: 'esm',
+    inject: [path.join(src, 'polyfills/node-buffer.js')],
   }),
 );
 
@@ -162,4 +165,7 @@ const totalMs = performance.now() - buildStart;
 console.log('');
 console.log(`Build finished in ${formatMs(totalMs)}`);
 console.log(`Output directory: dist/`);
+console.log('');
+console.log('Chrome: Load unpacked extension from this folder only:');
+console.log(`  ${dist}`);
 console.log('');

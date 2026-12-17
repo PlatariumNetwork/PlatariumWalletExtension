@@ -1,11 +1,22 @@
 {
   "manifest_version": 3,
   "name": "Platarium Multi Pass",
-  "version": "1.0.8",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4COC9UdAEy4sNBCn+CJGl3uLmaO9O4FOv6vlGBDUY2MORQiudTvryQDFsAwEXbFJirQHGSE0Xn/clr7iCLk+NfKQZ8d7aoepRZJneFftwoMCVH+LDKpModxUMdROKcXW32OceqevVCaT34oxRp2a2kzlmEhVD5R7Omb1CH6eTox8Kw6ISj3Z/oA+x7iCXfljMI75YGqXQ32HTfO5UinQEm90qbjVNrAfSnYwMv5Vn9W3eW78m6t9VbIR5vsGDy2eSxf5y83IwVKxxWgD8chxY+utyrRJ2G4pD8c6MhtUzPdGbJ1lHFZM3ENQdbGzu4iEk2c4dXDp5ORIrcSC+GzXAQIDAQAB",
+  "version": "1.0.11",
   "description": "Platarium Multi Pass - Chrome Side Panel, full-page onboarding, local keys.",
   "minimum_chrome_version": "114",
-  "permissions": ["storage", "sidePanel", "notifications", "tabs"],
+  "permissions": ["storage", "sidePanel", "notifications", "tabs", "alarms"],
   "host_permissions": ["https://*/*", "http://127.0.0.1/*", "http://localhost/*"],
+  "externally_connectable": {
+    "matches": [
+      "https://*.platarium.network/*",
+      "https://platarium.network/*",
+      "https://*.platarium.com/*",
+      "https://platarium.com/*",
+      "http://localhost/*",
+      "http://127.0.0.1/*"
+    ]
+  },
   "background": {
     "service_worker": "background.js",
     "type": "module"

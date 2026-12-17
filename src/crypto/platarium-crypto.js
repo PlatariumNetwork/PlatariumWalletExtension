@@ -8,6 +8,7 @@ import {
   validateMnemonic as bip39Validate,
 } from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english';
+import { entropyBytesForWordCount } from './ton-mnemonic.js';
 import { hkdf } from '@noble/hashes/hkdf.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { hmac } from '@noble/hashes/hmac.js';
@@ -39,12 +40,19 @@ function randomAlphanumeric(length, rng = (buf) => crypto.getRandomValues(buf)) 
   return out.join('');
 }
 
-export function generateMnemonicPair() {
-  const entropy = new Uint8Array(32);
+/**
+ * BIP39 phrase. GRAM does not reuse these words. It is derived from their
+ * wordlist indexes in ton-mnemonic.js.
+ * @param {12 | 15 | 18 | 21 | 24} wordCount
+ */
+export function generateMnemonicPair(wordCount = 24) {
+  const size = entropyBytesForWordCount(wordCount);
+  const entropy = new Uint8Array(size);
   crypto.getRandomValues(entropy);
-  const mnemonic = entropyToMnemonic(entropy, wordlist);
-  const alphanumeric = randomAlphanumeric(12);
-  return { mnemonic, alphanumeric };
+  return {
+    mnemonic: entropyToMnemonic(entropy, wordlist),
+    alphanumeric: randomAlphanumeric(12),
+  };
 }
 
 export function validateMnemonicPhrase(mnemonic) {
@@ -243,32 +251,62 @@ export function amountToUplp(amount, { amountIsPlp = false } = {}) {
   return n;
 }
 
+/**
+ * Optional escrow fields, in Core `TransactionHashData` declaration order.
+ * Omitted keys stay off the hash, matching serde skip_serializing_if.
+ * `request_id_hash` and `escrow_id` are the same id: Gateway sends both to Core.
+ */
+function appendEscrowHashFields(message, escrow) {
+  if (!escrow) return message;
+  const out = message;
+  if (escrow.tx_kind) out.tx_kind = String(escrow.tx_kind);
+  const id = escrow.escrow_id ? String(escrow.escrow_id) : '';
+  if (id) {
+    out.request_id_hash = id;
+    out.escrow_id = id;
+  }
+  if (escrow.purpose) out.purpose = String(escrow.purpose);
+  if (escrow.expires_at) out.expires_at = Number(escrow.expires_at);
+  if (escrow.settle_outcome_key) out.settle_outcome_key = String(escrow.settle_outcome_key);
+  if (escrow.settle_payee) out.settle_payee = String(escrow.settle_payee);
+  if (escrow.settle_node) out.settle_node = String(escrow.settle_node);
+  return out;
+}
+
 export function signGatewayTransaction(
-  { from, to, asset = 'PLP', amount, fee_uplp, nonce, reads = [], writes = [], amountIsPlp = false },
+  { to, asset = 'PLP', amount, fee_uplp, nonce, reads = [], writes = [], amountIsPlp = false, escrow = null },
   mnemonic,
   alphanumeric,
+  seedIndex = 0,
 ) {
+  const account = deriveKeyPair(mnemonic, alphanumeric, seedIndex);
+  // Core binds `from` to pub_main. The account address is this key.
+  const from = account.publicKey;
   const canonical = normalizeAsset(asset);
   const readsSorted = [...reads].map(String).sort();
   const writesSorted = [...writes].map(String).sort();
   const amountUplp = amountToUplp(amount, { amountIsPlp });
   const feeNum = typeof fee_uplp === 'bigint' ? Number(fee_uplp) : Number(fee_uplp);
-  const message = {
-    from,
-    to,
-    asset: canonical,
-    amount: amountUplp,
-    fee_uplp: feeNum,
-    nonce: Number(nonce),
-    reads: readsSorted,
-    writes: writesSorted,
-  };
+  const message = appendEscrowHashFields(
+    {
+      from,
+      to,
+      asset: canonical,
+      amount: amountUplp,
+      fee_uplp: feeNum,
+      nonce: Number(nonce),
+      reads: readsSorted,
+      writes: writesSorted,
+    },
+    escrow,
+  );
   if (!validateMnemonicPhrase(mnemonic)) {
     throw new Error('Invalid BIP39 mnemonic');
   }
   const digest = hashStructPayload(message);
   const sigResult = dualSignDigest(digest, mnemonic, alphanumeric);
-  return {
+  const accountSig = signDigest(digest, hexToBytes(account.privateKey.slice(3)));
+  const signed = {
     hash: sigResult.hash,
     from,
     to,
@@ -278,11 +316,64 @@ export function signGatewayTransaction(
     nonce: message.nonce,
     reads: [...reads].map(String),
     writes: [...writes].map(String),
-    sig_main: sigResult.signatures[0].signature_compact,
+    sig_main: accountSig.signature_compact,
     sig_derived: sigResult.signatures[1].signature_compact,
-    pub_main: sigResult.signatures[0].pub_key,
+    pub_main: accountSig.pub_key,
     pub_derived: sigResult.signatures[1].pub_key,
     _dual: sigResult,
+  };
+  if (message.tx_kind) {
+    signed.type = message.tx_kind;
+    signed.tx_kind = message.tx_kind;
+  }
+  for (const key of [
+    'request_id_hash',
+    'escrow_id',
+    'purpose',
+    'expires_at',
+    'settle_outcome_key',
+    'settle_payee',
+    'settle_node',
+  ]) {
+    if (message[key] !== undefined) signed[key] = message[key];
+  }
+  return signed;
+}
+
+export const DEAL_VOTE_DOMAIN = 'platarium-deal-vote-v1';
+export const DEAL_VERDICTS = ['fulfilled', 'not-fulfilled'];
+export const DEAL_STAGES = ['first', 'second', 'appeal'];
+
+/** The object a volunteer signs. Core hashes it with keys sorted, which this does too. */
+export function dealVoteMessage({ escrowId, stage, termsHash, verdict }) {
+  if (!DEAL_STAGES.includes(stage)) throw new Error(`Unknown stage: ${stage}`);
+  if (!DEAL_VERDICTS.includes(verdict)) throw new Error(`Unknown verdict: ${verdict}`);
+  return {
+    domain: DEAL_VOTE_DOMAIN,
+    escrow_id: String(escrowId),
+    stage,
+    terms_hash: String(termsHash),
+    verdict,
+  };
+}
+
+/**
+ * A volunteer's vote, signed with the account key (the key the address is made of).
+ * Returns the address, the compact signature and the `writes` entry Core reads.
+ */
+export function signDealVote(vote, mnemonic, alphanumeric, seedIndex = 0) {
+  const message = dealVoteMessage(vote);
+  if (!validateMnemonicPhrase(mnemonic)) {
+    throw new Error('Invalid BIP39 mnemonic');
+  }
+  const account = deriveKeyPair(mnemonic, alphanumeric, seedIndex);
+  const digest = hashCanonicalPayload(message);
+  const sig = signDigest(digest, hexToBytes(account.privateKey.slice(3)));
+  const signature = bytesToHex(hexToBytes(sig.signature_compact).subarray(0, 64));
+  return {
+    volunteer: account.publicKey,
+    signature,
+    write: `vote:${vote.stage}:${account.publicKey}:${vote.verdict}:${signature}`,
   };
 }
 

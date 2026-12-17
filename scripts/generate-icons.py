@@ -10,7 +10,7 @@ from PIL import Image
 
 ICON_SIZES = (16, 32, 48, 128)
 FILL_DEFAULT = 0.94
-# Toolbar slots are tiny — isometric cube needs extra fill vs flat shield icons.
+# Toolbar slots are tiny - isometric cube needs extra fill vs flat shield icons.
 FILL_BY_SIZE = {16: 1.0, 32: 0.98, 48: 0.96, 128: 0.94}
 BG_THRESHOLD = 40
 

@@ -7,13 +7,19 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "package:zip": "npm run build && cd dist && zip -r ../platarium-wallet-extension.zip .",
-    "test:crypto": "node scripts/test-crypto.mjs"
+    "package:store": "node scripts/package-store.mjs",
+    "verify:store": "node scripts/verify-store.mjs",
+    "test:crypto": "node scripts/test-crypto.mjs && node scripts/test-wallet-core.mjs && node scripts/test-balances.mjs && node scripts/test-sepolia.mjs && node scripts/test-usd.mjs && node scripts/test-send.mjs && node scripts/test-chart.mjs && node scripts/test-address.mjs && node scripts/test-daily.mjs && node scripts/test-vote.mjs && node scripts/test-deals.mjs"
   },
   "dependencies": {
+    "@noble/curves": "^1.9.7",
     "@noble/hashes": "^1.7.1",
     "@noble/secp256k1": "^2.2.3",
     "@scure/bip32": "^1.6.2",
     "@scure/bip39": "^1.5.4",
+    "@ton/core": "^0.63.1",
+    "@ton/ton": "^16.3.0",
+    "buffer": "^6.0.3",
     "qrcode-generator": "^2.0.4"
   },
   "devDependencies": {

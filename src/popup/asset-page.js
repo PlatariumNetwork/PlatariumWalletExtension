@@ -9,23 +9,82 @@ function tsMs(tx) {
   return t > 1e12 ? t : t * 1000;
 }
 
+function canonicalAssetSymbol(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (s.toLowerCase() === 'native' || s.toUpperCase() === 'PLP') return 'PLP';
+  if (s.toLowerCase().startsWith('token:')) return s.slice(6).toUpperCase();
+  return s.toUpperCase();
+}
+
 export function txAssetSymbol(tx) {
-  const asset = tx?.asset?.trim();
-  if (asset) {
-    if (asset.startsWith('Token:')) return asset.slice(6).toUpperCase();
-    return asset.toUpperCase();
-  }
-  if (tx?.assetType?.trim()) return tx.assetType.trim().toUpperCase();
-  return 'PLP';
+  const fromAsset = canonicalAssetSymbol(tx?.asset);
+  if (fromAsset) return fromAsset;
+  const fromType = canonicalAssetSymbol(tx?.assetType);
+  return fromType || 'PLP';
+}
+
+function sameAccount(left, right) {
+  const a = String(left || '').trim();
+  const b = String(right || '').trim();
+  if (!a || !b) return false;
+  if (a.startsWith('0x') || b.startsWith('0x')) return a.toLowerCase() === b.toLowerCase();
+  return a === b;
 }
 
 function txNetForAddress(tx, address, asset) {
   if (txAssetSymbol(tx) !== asset) return 0;
   const amt = parseFloat(String(tx.value ?? 0).replace(/,/g, '')) || 0;
-  const norm = address.trim();
-  if (tx.to?.trim() === norm) return amt;
-  if (tx.from?.trim() === norm) return -amt;
+  if (sameAccount(tx.from, address) && sameAccount(tx.to, address)) return 0;
+  if (sameAccount(tx.to, address)) return amt;
+  if (sameAccount(tx.from, address)) return -amt;
   return 0;
+}
+
+function chartParties(address, direction) {
+  if (direction === 'in') return { from: '', to: address };
+  if (direction === 'out') return { from: address, to: '' };
+  return { from: address, to: address };
+}
+
+function startOfLocalDay(ms) {
+  const day = new Date(ms);
+  day.setHours(0, 0, 0, 0);
+  return day.getTime();
+}
+
+function addLocalDays(ms, days) {
+  const day = new Date(ms);
+  day.setDate(day.getDate() + days);
+  day.setHours(0, 0, 0, 0);
+  return day.getTime();
+}
+
+/** ETH, GRAM and token pages keep history in chainRows, not in the Platarium ledger. */
+export function chainChartSeries(data, selectedAsset) {
+  const kind = data?.assetKind;
+  const chain = selectedAsset === 'ETH' || selectedAsset === 'GRAM' || kind === 'token' || kind === 'jetton';
+  if (!chain) return null;
+  const asset = selectedAsset === 'ETH' || selectedAsset === 'GRAM' ? selectedAsset : data.assetSymbol || selectedAsset;
+  const owner = data.address || 'owner';
+  const rows = (data.chainRows || []).filter((row) => {
+    if (row.status === 'failed') return false;
+    if (selectedAsset === 'ETH') return row.kind === 'eth' || row.unit === 'ETH';
+    if (selectedAsset === 'GRAM') return row.kind !== 'jetton' && (row.unit === 'GRAM' || row.unit === 'TON');
+    return row.unit === asset;
+  });
+  return {
+    asset,
+    balance: data.displayBalance ?? data.balance,
+    amountMode: 'human',
+    address: owner,
+    txs: rows.map((row) => ({
+      asset,
+      value: row.display,
+      timestamp: row.timestamp,
+      ...chartParties(owner, row.direction),
+    })),
+  };
 }
 
 export function txDirection(address, tx) {
@@ -81,42 +140,46 @@ function formatChartDayLabel(ms, locale) {
   });
 }
 
-function formatChartAmount(n) {
-  // Ledger amounts are μPLP; chart tooltips show PLP like the rest of the wallet.
+function formatChartAmount(n, amountMode) {
+  if (amountMode === 'human') {
+    const value = Number(n);
+    if (!Number.isFinite(value) || value === 0) return '0';
+    const abs = Math.abs(value);
+    const digits = abs >= 1000 ? 2 : abs >= 1 ? 4 : 6;
+    return value.toLocaleString('en-US', { maximumFractionDigits: digits });
+  }
   return formatUplpAsPlp(n, 8);
 }
 
 export function buildChartPoints(balance, txs, address, asset, rangeKey, locale) {
-  const now = new Date();
-  now.setHours(23, 59, 59, 999);
-  const endMs = now.getTime();
+  const endDay = startOfLocalDay(Date.now());
   const current = parseFloat(String(balance).replace(/,/g, '')) || 0;
 
   let bucketCount;
   let startMs;
   if (rangeKey === '7d') {
     bucketCount = 7;
-    startMs = endMs - (bucketCount - 1) * 86400000;
+    startMs = addLocalDays(endDay, -(bucketCount - 1));
   } else if (rangeKey === '28d') {
     bucketCount = 28;
-    startMs = endMs - (bucketCount - 1) * 86400000;
+    startMs = addLocalDays(endDay, -(bucketCount - 1));
   } else {
     const assetTxs = txs.filter((tx) => txAssetSymbol(tx) === asset && tsMs(tx) > 0);
-    const oldest = assetTxs.length ? Math.min(...assetTxs.map(tsMs)) : endMs - 6 * 86400000;
-    bucketCount = Math.min(60, Math.max(7, Math.ceil((endMs - oldest) / 86400000) + 1));
-    startMs = endMs - (bucketCount - 1) * 86400000;
+    const oldest = assetTxs.length ? startOfLocalDay(Math.min(...assetTxs.map(tsMs))) : addLocalDays(endDay, -6);
+    bucketCount = Math.min(60, Math.max(7, Math.round((endDay - oldest) / 86400000) + 1));
+    startMs = addLocalDays(endDay, -(bucketCount - 1));
   }
 
   const netAfterStart = txs
-    .filter((tx) => txAssetSymbol(tx) === asset && tsMs(tx) > startMs)
+    .filter((tx) => txAssetSymbol(tx) === asset && tsMs(tx) >= startMs)
     .reduce((sum, tx) => sum + txNetForAddress(tx, address, asset), 0);
 
   let running = current - netAfterStart;
   const points = [];
 
   for (let i = 0; i < bucketCount; i++) {
-    const dayStart = startMs + i * 86400000;
-    const dayEnd = dayStart + 86400000;
+    const dayStart = addLocalDays(startMs, i);
+    const dayEnd = addLocalDays(dayStart, 1);
     let dayIn = 0;
     let dayOut = 0;
     for (const tx of txs) {
@@ -141,20 +204,20 @@ export function buildChartPoints(balance, txs, address, asset, rangeKey, locale)
   if (points.length) points[points.length - 1].v = current;
   if (!points.length) {
     points.push({
-      t: endMs,
+      t: endDay,
       v: current,
       incoming: 0,
       outgoing: 0,
-      label: formatChartDayLabel(endMs, locale),
+      label: formatChartDayLabel(endDay, locale),
     });
   }
 
   return points;
 }
 
-function buildTooltipHtml(point, asset) {
-  const inAmt = formatChartAmount(point.incoming);
-  const outAmt = formatChartAmount(point.outgoing);
+function buildTooltipHtml(point, asset, amountMode) {
+  const inAmt = formatChartAmount(point.incoming, amountMode);
+  const outAmt = formatChartAmount(point.outgoing, amountMode);
   return `
     <span class="asset-chart-tooltip-day">${point.label}</span>
     <span class="asset-chart-tooltip-row asset-chart-tooltip-row--in">+${inAmt} ${asset}</span>
@@ -189,7 +252,7 @@ function positionChartTooltip(tooltipEl, zone, container) {
   tooltipEl.style.visibility = '';
 }
 
-function syncTooltipMinWidth(tooltipEl, points, asset) {
+function syncTooltipMinWidth(tooltipEl, points, asset, amountMode) {
   if (!tooltipEl || !points.length) return;
 
   let maxW = 0;
@@ -201,7 +264,7 @@ function syncTooltipMinWidth(tooltipEl, points, asset) {
   tooltipEl.style.transform = 'none';
 
   for (const point of points) {
-    tooltipEl.innerHTML = buildTooltipHtml(point, asset);
+    tooltipEl.innerHTML = buildTooltipHtml(point, asset, amountMode);
     maxW = Math.max(maxW, tooltipEl.offsetWidth);
   }
 
@@ -214,9 +277,9 @@ function syncTooltipMinWidth(tooltipEl, points, asset) {
   }
 }
 
-function showChartTooltip(tooltipEl, point, asset, zone, container) {
+function showChartTooltip(tooltipEl, point, asset, zone, container, amountMode) {
   if (!tooltipEl || !point) return;
-  tooltipEl.innerHTML = buildTooltipHtml(point, asset);
+  tooltipEl.innerHTML = buildTooltipHtml(point, asset, amountMode);
   tooltipEl.classList.remove('hidden');
   tooltipEl.setAttribute('aria-hidden', 'false');
   positionChartTooltip(tooltipEl, zone, container);
@@ -224,7 +287,7 @@ function showChartTooltip(tooltipEl, point, asset, zone, container) {
 
 export function renderBalanceChart(svg, points, opts = {}) {
   if (!svg) return;
-  const { asset = 'PLP', tooltipEl, hitsEl } = opts;
+  const { asset = 'PLP', tooltipEl, hitsEl, amountMode = 'uplp' } = opts;
   const width = 320;
   const height = 120;
   const padX = 4;
@@ -250,19 +313,19 @@ export function renderBalanceChart(svg, points, opts = {}) {
   svg.innerHTML = `
     <defs>
       <linearGradient id="asset-chart-fill" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="rgba(200, 255, 0, 0.28)" />
-        <stop offset="100%" stop-color="rgba(200, 255, 0, 0)" />
+        <stop offset="0%" stop-color="rgba(255, 255, 255, 0.16)" />
+        <stop offset="100%" stop-color="rgba(255, 255, 255, 0)" />
       </linearGradient>
     </defs>
     <path d="${area}" fill="url(#asset-chart-fill)" />
-    <path d="${line}" fill="none" stroke="#c8ff00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-    ${coords.map((c, i) => `<circle class="asset-chart-dot" data-idx="${i}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3" fill="#c8ff00" opacity="0" />`).join('')}
+    <path d="${line}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    ${coords.map((c, i) => `<circle class="asset-chart-dot" data-idx="${i}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3" fill="#ffffff" opacity="0" />`).join('')}
   `;
 
   if (!hitsEl) return;
   hitsEl.innerHTML = '';
   const container = hitsEl.parentElement;
-  if (tooltipEl) syncTooltipMinWidth(tooltipEl, points, asset);
+  if (tooltipEl) syncTooltipMinWidth(tooltipEl, points, asset, amountMode);
 
   points.forEach((point, i) => {
     const zone = document.createElement('button');
@@ -271,7 +334,7 @@ export function renderBalanceChart(svg, points, opts = {}) {
     zone.dataset.idx = String(i);
     zone.setAttribute(
       'aria-label',
-      `${point.label}: +${formatChartAmount(point.incoming)} ${asset}, −${formatChartAmount(point.outgoing)} ${asset}`,
+      `${point.label}: +${formatChartAmount(point.incoming, amountMode)} ${asset}, −${formatChartAmount(point.outgoing, amountMode)} ${asset}`,
     );
 
     const show = () => {
@@ -280,7 +343,7 @@ export function renderBalanceChart(svg, points, opts = {}) {
       svg.querySelectorAll('.asset-chart-dot').forEach((dot) => {
         dot.setAttribute('opacity', dot.dataset.idx === String(i) ? '1' : '0');
       });
-      showChartTooltip(tooltipEl, point, asset, zone, container);
+      showChartTooltip(tooltipEl, point, asset, zone, container, amountMode);
     };
 
     zone.addEventListener('mouseenter', show);

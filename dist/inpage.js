@@ -12,10 +12,11 @@
         else reject(new Error(ev.data.error || "Platarium wallet error"));
       }
       window.addEventListener("message", onMsg);
-      window.postMessage(
-        { channel: CHANNEL, dir: "page", id, payload },
-        "*"
-      );
+      const method = payload && payload.method;
+      if (method === "openWalletPanel" || method === "authorizeMessengerSite") {
+        window.dispatchEvent(new CustomEvent("platarium-wallet-open"));
+      }
+      window.postMessage({ channel: CHANNEL, dir: "page", id, payload }, "*");
     });
   }
   window.platarium = {

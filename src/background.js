@@ -1,17 +1,119 @@
 import { createWalletCore, defaultRpc } from './wallet-core.js';
 import { createChromeStorage } from './storage/chrome-storage.js';
+import { armIncomingWatch } from './background/incoming-alarm.js';
 
 /** Pending messenger / web origin confirmation (maps auth id → Promise handlers). */
-/** @type {Map<string, { resolve: (v: unknown) => void, reject: (e: Error) => void, timer: ReturnType<typeof setTimeout> }>} */
+/** @type {Map<string, { resolve: (v: unknown) => void, reject: (e: Error) => void, timer: ReturnType<typeof setTimeout>, origin: string, senderOrigin?: string }>} */
 const pendingMessengerSiteAuth = new Map();
+/** Origin → wallet the user just approved for messenger sign-in. */
+/** @type {Map<string, { walletId: string, until: number }>} */
+const messengerSecretGrants = new Map();
 
 const SITE_AUTH_TIMEOUT_MS = 5 * 60 * 1000;
+const MESSENGER_SECRET_GRANT_MS = 2 * 60 * 1000;
+
+function senderPageOrigin(sender) {
+  const raw = sender?.url || sender?.origin || '';
+  try {
+    return new URL(raw).origin;
+  } catch {
+    return '';
+  }
+}
+
+async function rememberMessengerGrant(origin, walletId) {
+  if (!origin || !walletId) return;
+  const row = { walletId, until: Date.now() + MESSENGER_SECRET_GRANT_MS };
+  messengerSecretGrants.set(origin, row);
+  const stored = await chrome.storage.session.get('messengerSecretGrants');
+  const prev =
+    stored?.messengerSecretGrants && typeof stored.messengerSecretGrants === 'object'
+      ? stored.messengerSecretGrants
+      : {};
+  await chrome.storage.session.set({
+    messengerSecretGrants: { ...prev, [origin]: row },
+  });
+}
+
+async function readMessengerGrant(origin) {
+  if (!origin) return null;
+  const mem = messengerSecretGrants.get(origin);
+  if (mem && mem.until >= Date.now()) return mem;
+  const stored = await chrome.storage.session.get('messengerSecretGrants');
+  const row = stored?.messengerSecretGrants?.[origin];
+  if (!row || typeof row.walletId !== 'string' || row.until < Date.now()) return null;
+  messengerSecretGrants.set(origin, row);
+  return row;
+}
 
 const storage = createChromeStorage({
   onWalletsChanged: () => registerSidePanelBehavior(),
 });
 
 const core = createWalletCore(storage);
+const SESSION_PASSWORD_KEY = 'platariumSessionPassword';
+
+async function rememberSessionPassword(password) {
+  if (!password) return;
+  await chrome.storage.session.set({ [SESSION_PASSWORD_KEY]: password });
+}
+
+async function clearSessionPassword() {
+  await chrome.storage.session.remove(SESSION_PASSWORD_KEY);
+}
+
+async function restoreSessionPassword() {
+  if (core.isUnlocked()) return;
+  await reloadUnlockedVault();
+}
+
+/** Re-decrypt wallets from the session PIN. Use when the memory vault was dropped. */
+async function reloadUnlockedVault() {
+  const stored = await chrome.storage.session.get(SESSION_PASSWORD_KEY);
+  const password = stored?.[SESSION_PASSWORD_KEY];
+  if (!password) return false;
+  try {
+    await core.handleApi({ method: 'unlock', params: { password } });
+    return true;
+  } catch {
+    await clearSessionPassword();
+    return false;
+  }
+}
+
+async function readApprovedWalletSecrets(walletId) {
+  const read = () =>
+    core.handleApi({
+      method: 'getWalletSecretsForMessenger',
+      params: { walletId },
+    });
+  try {
+    return await read();
+  } catch (e) {
+    const msg = e?.message || String(e);
+    if (!msg.includes('not unlocked') && !msg.includes('locked')) throw e;
+    const reloaded = await reloadUnlockedVault();
+    if (!reloaded) throw e;
+    return read();
+  }
+}
+
+/** Invoke sidePanel.open before any await so the click that started this message still counts. */
+function openWalletPanelNow(sender, params = {}) {
+  if (typeof chrome.sidePanel?.open !== 'function') return;
+  const tabId = params.tabId ?? sender?.tab?.id;
+  const windowId = params.windowId ?? sender?.tab?.windowId;
+  const tryOpen = (opts) => {
+    try {
+      const pending = chrome.sidePanel.open(opts);
+      if (pending && typeof pending.catch === 'function') pending.catch(() => {});
+    } catch {
+      /* gesture or panel state */
+    }
+  };
+  if (windowId != null) tryOpen({ windowId });
+  else if (tabId != null) tryOpen({ tabId });
+}
 
 async function hasSavedWallets() {
   const { wallets = [] } = await storage.getState();
@@ -177,6 +279,16 @@ async function notifySiteAuthBusy() {
 async function handleApi(payload, sender) {
   const { method, params = {} } = payload;
 
+  if (method === 'lock') {
+    await clearSessionPassword();
+  } else if (method === 'unlock') {
+    const result = await core.handleApi(payload);
+    if (params.password) await rememberSessionPassword(params.password);
+    return result;
+  } else {
+    await restoreSessionPassword();
+  }
+
   switch (method) {
     case 'openWalletPanel':
       return openWalletSidePanel(sender, params);
@@ -237,7 +349,13 @@ async function handleApi(payload, sender) {
           chrome.storage.session.remove('messengerSiteAuthPrompt').catch(() => {});
           entry.reject(new Error('Site authorization timed out'));
         }, SITE_AUTH_TIMEOUT_MS);
-        pendingMessengerSiteAuth.set(id, { resolve, reject, timer });
+        pendingMessengerSiteAuth.set(id, {
+          resolve,
+          reject,
+          timer,
+          origin: parsed.origin,
+          senderOrigin: senderPageOrigin(sender),
+        });
       });
     }
     case 'respondMessengerSiteAuth': {
@@ -247,28 +365,75 @@ async function handleApi(payload, sender) {
       if (!entry) throw new Error('No pending site authorization');
       await chrome.storage.session.remove('messengerSiteAuthPrompt').catch(() => {});
       if (approved) {
-        resolvePendingSiteAuth(id, { approved: true });
+        const wallet = await core.handleApi({
+          method: 'getSelectedWallet',
+          params: { walletId: typeof params.walletId === 'string' ? params.walletId : '' },
+        });
+        if (!wallet?.id || !wallet?.address) {
+          rejectPendingSiteAuth(id, new Error('No wallet selected'));
+          return { ok: false };
+        }
+        const secrets = await readApprovedWalletSecrets(wallet.id);
+        const approvedWallet = {
+          ...wallet,
+          seedIndex:
+            typeof secrets?.seedIndex === 'number' ? secrets.seedIndex : wallet.seedIndex,
+        };
+        await rememberMessengerGrant(entry.origin, wallet.id);
+        if (entry.senderOrigin && entry.senderOrigin !== entry.origin) {
+          await rememberMessengerGrant(entry.senderOrigin, wallet.id);
+        }
+        resolvePendingSiteAuth(id, {
+          approved: true,
+          wallet: approvedWallet,
+          secrets: {
+            mnemonic: secrets.mnemonic,
+            alphanumeric: secrets.alphanumeric,
+            seedIndex: secrets.seedIndex ?? 0,
+          },
+        });
       } else {
         rejectPendingSiteAuth(id, new Error('Site authorization denied'));
       }
       return { ok: true };
+    }
+    case 'getWalletSecrets':
+    case 'getWalletSecretsForMessenger': {
+      const origin = senderPageOrigin(sender);
+      let nextPayload = payload;
+      if (origin.startsWith('http://') || origin.startsWith('https://')) {
+        const grant = await readMessengerGrant(origin);
+        if (!grant) {
+          throw new Error('This site is not authorized for that wallet');
+        }
+        nextPayload = {
+          method,
+          params: { ...params, walletId: grant.walletId },
+        };
+      }
+      return readApprovedWalletSecrets(nextPayload.params.walletId);
     }
     default:
       return core.handleApi(payload);
   }
 }
 
-chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (msg?.type === 'platarium_api') {
-    handleApi(msg.payload, sender)
-      .then((r) => sendResponse({ ok: true, result: r }))
-      .catch((e) =>
-        sendResponse({ ok: false, error: e.message || String(e) }),
-      );
-    return true;
+function onPlatariumApiMessage(msg, sender, sendResponse) {
+  if (msg?.type !== 'platarium_api') return undefined;
+  const method = msg.payload?.method;
+  if (method === 'openWalletPanel' || method === 'authorizeMessengerSite') {
+    openWalletPanelNow(sender, msg.payload?.params || {});
   }
-  return undefined;
-});
+  handleApi(msg.payload, sender)
+    .then((r) => sendResponse({ ok: true, result: r }))
+    .catch((e) =>
+      sendResponse({ ok: false, error: e.message || String(e) }),
+    );
+  return true;
+}
+
+chrome.runtime.onMessage.addListener(onPlatariumApiMessage);
+chrome.runtime.onMessageExternal.addListener(onPlatariumApiMessage);
 
 chrome.runtime.onInstalled.addListener(async (details) => {
   const s = await storage.getSettings();
@@ -277,6 +442,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
     await storage.setSettings(s);
   }
   await registerSidePanelBehavior();
+  armIncomingWatch();
   if (details.reason === 'install') {
     const { wallets = [] } = await storage.getState();
     if (wallets.length === 0) {
@@ -356,3 +522,6 @@ if (!globalThis.__platariumSidePanelActionHook) {
     await openOnboardingTab('#/onboarding', { tab });
   });
 }
+
+armIncomingWatch();
+chrome.runtime.onStartup.addListener(() => armIncomingWatch());

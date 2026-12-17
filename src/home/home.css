@@ -459,6 +459,11 @@ body {
   color: var(--zinc-600);
 }
 
+.pin-dots.pin-dots--long {
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+}
+
 .pin-keypad-mount {
   margin-top: 12px;
 }
