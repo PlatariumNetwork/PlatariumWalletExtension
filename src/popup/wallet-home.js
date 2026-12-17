@@ -315,6 +315,18 @@ export function renderHomeAssetCards(listEl, cards) {
   }
 }
 
+/** One line under the name: network, price, and day change. */
+function marketLine(asset) {
+  const parts = [];
+  if (asset.network) parts.push(`<span class="assets-list-network">${escapeHtml(asset.network)}</span>`);
+  if (asset.spot) parts.push(`<span class="assets-list-spot">${escapeHtml(asset.spot)}</span>`);
+  if (asset.changeText) {
+    const dir = asset.changeFlat ? 'flat' : asset.changeUp ? 'up' : 'down';
+    parts.push(`<span class="assets-list-change assets-list-change--${dir}">${escapeHtml(asset.changeText)}</span>`);
+  }
+  return parts.length ? `<span class="assets-list-market">${parts.join('')}</span>` : '';
+}
+
 export function renderAssetsList(
   listEl,
   assets,
@@ -353,14 +365,16 @@ export function renderAssetsList(
           <span class="assets-list-name">${escapeHtml(asset.name)}</span>
           <span class="assets-list-apy">APY 5.12%</span>
         </span>
-        ${asset.network ? `<span class="assets-list-network">${escapeHtml(asset.network)}</span>` : ''}
-        ${asset.spot || asset.changeText ? `<span class="assets-list-market">${asset.spot ? `<span class="assets-list-spot">${escapeHtml(asset.spot)}</span>` : ''}${asset.changeText ? `<span class="assets-list-change ${asset.changeFlat ? 'assets-list-change--flat' : asset.changeUp ? 'assets-list-change--up' : 'assets-list-change--down'}">${escapeHtml(asset.changeText)}</span>` : ''}</span>` : ''}
+        ${marketLine(asset)}
         ${asset.contract ? `<span class="assets-list-contract mono" data-contract="${escapeHtml(asset.contract)}">${escapeHtml(asset.contract)}</span>` : ''}
       </span>
       ${sparkCol}
       <span class="assets-list-balance">
-        <span class="assets-list-amount">${amountUnitHtml(amount, unit)}</span>
-        ${asset.fiat ? `<span class="assets-list-fiat">${escapeHtml(asset.fiat)}</span>` : ''}
+        ${
+          asset.fiat
+            ? `<span class="assets-list-amount">${escapeHtml(asset.fiat)}</span><span class="assets-list-fiat">${amountUnitHtml(amount, unit)}</span>`
+            : `<span class="assets-list-amount">${amountUnitHtml(amount, unit)}</span>`
+        }
         ${allowHide && (asset.contract || asset.master) ? `<span class="assets-list-hide" data-hide-token="${escapeHtml(asset.contract || asset.master)}" data-hide-mode="${asset.hidden ? 'unhide' : 'hide'}">${escapeHtml(t(asset.hidden ? 'tokens.unhide' : 'tokens.hide'))}</span>` : ''}
       </span>
     `;

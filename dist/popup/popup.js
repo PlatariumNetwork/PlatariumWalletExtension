@@ -4655,6 +4655,16 @@
       listEl.appendChild(btn);
     }
   }
+  function marketLine(asset) {
+    const parts = [];
+    if (asset.network) parts.push(`<span class="assets-list-network">${escapeHtml2(asset.network)}</span>`);
+    if (asset.spot) parts.push(`<span class="assets-list-spot">${escapeHtml2(asset.spot)}</span>`);
+    if (asset.changeText) {
+      const dir = asset.changeFlat ? "flat" : asset.changeUp ? "up" : "down";
+      parts.push(`<span class="assets-list-change assets-list-change--${dir}">${escapeHtml2(asset.changeText)}</span>`);
+    }
+    return parts.length ? `<span class="assets-list-market">${parts.join("")}</span>` : "";
+  }
   function renderAssetsList(listEl, assets, t3, { allowHide = false, homeDashboard = false, address = "", transactions = [] } = {}) {
     if (!listEl) return;
     if (!assets.length) {
@@ -4683,14 +4693,12 @@
           <span class="assets-list-name">${escapeHtml2(asset.name)}</span>
           <span class="assets-list-apy">APY 5.12%</span>
         </span>
-        ${asset.network ? `<span class="assets-list-network">${escapeHtml2(asset.network)}</span>` : ""}
-        ${asset.spot || asset.changeText ? `<span class="assets-list-market">${asset.spot ? `<span class="assets-list-spot">${escapeHtml2(asset.spot)}</span>` : ""}${asset.changeText ? `<span class="assets-list-change ${asset.changeFlat ? "assets-list-change--flat" : asset.changeUp ? "assets-list-change--up" : "assets-list-change--down"}">${escapeHtml2(asset.changeText)}</span>` : ""}</span>` : ""}
+        ${marketLine(asset)}
         ${asset.contract ? `<span class="assets-list-contract mono" data-contract="${escapeHtml2(asset.contract)}">${escapeHtml2(asset.contract)}</span>` : ""}
       </span>
       ${sparkCol}
       <span class="assets-list-balance">
-        <span class="assets-list-amount">${amountUnitHtml(amount, unit)}</span>
-        ${asset.fiat ? `<span class="assets-list-fiat">${escapeHtml2(asset.fiat)}</span>` : ""}
+        ${asset.fiat ? `<span class="assets-list-amount">${escapeHtml2(asset.fiat)}</span><span class="assets-list-fiat">${amountUnitHtml(amount, unit)}</span>` : `<span class="assets-list-amount">${amountUnitHtml(amount, unit)}</span>`}
         ${allowHide && (asset.contract || asset.master) ? `<span class="assets-list-hide" data-hide-token="${escapeHtml2(asset.contract || asset.master)}" data-hide-mode="${asset.hidden ? "unhide" : "hide"}">${escapeHtml2(t3(asset.hidden ? "tokens.unhide" : "tokens.hide"))}</span>` : ""}
       </span>
     `;
