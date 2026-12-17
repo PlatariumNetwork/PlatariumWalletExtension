@@ -52,10 +52,10 @@ export function renderPendingConfirms(listEl, deals, busyId = '') {
     card.innerHTML = `
       <div class="activity-pending-copy">
         <p class="activity-pending-label">${esc(t('activity.pendingAccept'))}</p>
-        <p class="activity-pending-amount mono">${esc(amount)} PLP</p>
-        <p class="activity-pending-meta mono">${esc(payload.id)}</p>
+        <p class="activity-pending-meta mono" title="${esc(payload.id)}">${esc(payload.id)}</p>
       </div>
-      <button type="button" class="btn btn-primary activity-pending-btn" data-pending-act="accept" ${busy ? 'disabled' : ''}>
+      <p class="activity-pending-amount">${esc(amount)} <span class="activity-pending-unit">PLP</span></p>
+      <button type="button" class="btn btn-primary btn-sm activity-pending-btn" data-pending-act="accept" ${busy ? 'disabled' : ''}>
         ${esc(busy ? t('deals.loading') : t('deals.accept'))}
       </button>
     `;

@@ -4356,9 +4356,8 @@ h2.activity-screen-title {
 }
 
 .activity-pending {
-  display: grid;
-  gap: 10px;
-  margin: 0 0 12px;
+  display: block;
+  margin: 0 -16px 12px;
 }
 
 .activity-pending.hidden {
@@ -4366,26 +4365,31 @@ h2.activity-screen-title {
 }
 
 .activity-pending-title {
-  margin: 0;
-  padding: 0 2px;
-  font-size: 12px;
+  margin: 0 0 6px;
+  padding: 0 16px;
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--zinc-400);
+  letter-spacing: -0.01em;
+  color: var(--zinc-100);
 }
 
 .activity-pending-card {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--zinc-800);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.03);
+  gap: 10px;
+  padding: 9px 16px;
+  border: none;
+  border-bottom: 1px solid var(--zinc-800);
+  border-radius: 0;
+  background: transparent;
+}
+
+.activity-pending-card:last-child {
+  border-bottom: none;
 }
 
 .activity-pending-copy {
+  flex: 1;
   min-width: 0;
 }
 
@@ -4396,29 +4400,40 @@ h2.activity-screen-title {
 }
 
 .activity-pending-label {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  color: var(--zinc-100);
-}
-
-.activity-pending-amount {
-  margin-top: 4px;
-  font-size: 15px;
-  color: var(--lime);
+  line-height: 1.2;
+  color: #f59e0b;
 }
 
 .activity-pending-meta {
-  margin-top: 4px;
-  font-size: 11px;
+  margin-top: 1px;
+  font-size: 12px;
+  line-height: 1.2;
   color: var(--zinc-500);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.activity-pending-amount {
+  flex: 0 0 auto;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--zinc-100);
+  white-space: nowrap;
+}
+
+.activity-pending-unit {
+  font-weight: 600;
+}
+
 .activity-pending-btn {
   flex: 0 0 auto;
-  min-width: 88px;
+  min-width: 0;
+  padding: 7px 14px;
+  border-radius: 999px;
 }
 
 .home-activity-card.card-solid,

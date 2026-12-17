@@ -11171,10 +11171,10 @@ zoo`.split("\n");
       card.innerHTML = `
       <div class="activity-pending-copy">
         <p class="activity-pending-label">${esc2(t("activity.pendingAccept"))}</p>
-        <p class="activity-pending-amount mono">${esc2(amount)} PLP</p>
-        <p class="activity-pending-meta mono">${esc2(payload.id)}</p>
+        <p class="activity-pending-meta mono" title="${esc2(payload.id)}">${esc2(payload.id)}</p>
       </div>
-      <button type="button" class="btn btn-primary activity-pending-btn" data-pending-act="accept" ${busy ? "disabled" : ""}>
+      <p class="activity-pending-amount">${esc2(amount)} <span class="activity-pending-unit">PLP</span></p>
+      <button type="button" class="btn btn-primary btn-sm activity-pending-btn" data-pending-act="accept" ${busy ? "disabled" : ""}>
         ${esc2(busy ? t("deals.loading") : t("deals.accept"))}
       </button>
     `;
